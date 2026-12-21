@@ -1,3 +1,68 @@
+# 0.4.0 · The mill at night
+
+The new Play route is a short, fixed-camera third-person mission. The character uses articulated meshes driven by joint directions. The title screen uses an illustration. The playable scene is less detailed than the concept art. The distant mountain landscape is a backdrop. The mill approach, ladder, raised path, actors and bridge use game geometry.
+
+## Local debug packages
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Shinovaro-0.4.0.apk | 66724559 | 9b59096ff0cab0624fc991ecb64615bfdcb1df641d456e7740f41162e6591514 |
+| Shinovaro-0.4.0.aab | 66615256 | 888a563428f6b73d8cc2f826bb4fe34c756d9872eeb584ef2d9124fbe27e1069 |
+
+Both manifests report com.mhmmad.shinovaro, version 0.4.0 (4), minimum API 24 and target API 36. Neither reports uses-permission. Both have the same local self-signed debug certificate as 0.3.0. Its SHA-256 fingerprint is 0062f4c48d531e473f42cb6bb0cd6d091b1d2b6a87eb73f15e8ac7c4b9f31314. CI uses a separate temporary key.
+
+The APK passed signature v2/v3 verification, zipalign and checks for both ARM ABIs and 16 KiB arm64 ELF alignment. Gradle completed the AAB build and Godot reported an editor settings error on ADB shutdown. bundletool 1.18.3 validated the resulting file. jarsigner verified it with the expected self-signed key warning.
+
+## Gameplay coverage
+
+The desktop Godot 4.8 executable ran the two GDScript drivers against the extracted Android resource packs. Each pack has 55 asset paths. The serialized scenes and pack indexes differ between exports. Scripted inputs at 60 Hz reproduced both courier outcomes. The first path uses the left reeds to bypass the sentry. The second path triggers detection and deliberately waits to let the courier escape. This measures repeatable gameplay logic and resource loading.
+
+```
+PASS translation en_GB
+PASS translation ar
+PASS translation pt_BR
+PASS translation ru
+PASS translation tr
+PASS translation zh_CN
+PASS multi-touch walk jump cut
+PASS pause releases touch
+PASS leaving range during wind-up evades the strike
+PASS bridge stays closed while lowering
+PASS bridge becomes traversable on landing
+PASS wind-up causes no instant damage
+PASS charged hit
+PASS ordinary guard
+PASS parry
+PASS perfect dodge
+PASS punish heavy repetition stage 1
+PASS punish heavy repetition stage 3
+PASS focus burst
+PASS stage 1 won (28.05994, -0.039184, 0.0) hp=100
+PASS stage 2 won (25.07847, -0.039184, 0.0) hp=100
+PASS stage 3 won (4.896666, -0.039349, 0.0) hp=58
+PASS once-only rewards
+PASS backup recovery
+PASS v1 import and negative clamp
+PASS push stick up to advance
+PASS drag stick left into reeds
+PASS suspend clears 3D stick
+PASS return to menu from pass
+PASS sentry detection
+PASS scaled the mill
+PASS courier outcome
+PASS bridge duel 933 won (38.43179, -0.019251, -0.127648)
+PASS sentry detection
+PASS scaled the mill
+PASS courier outcome
+PASS bridge duel 1241 won (39.01767, -0.022046, -0.108693)
+```
+
+## Open checks
+
+No physical device or Android emulator test, installation, system upgrade, tactile response, battery, frame pacing or memory pressure measurements. The tests simulate input. Recordings use a software renderer and offline capture. The artwork target, menu animation, camera occlusion, edge cases in automatic traversal and precision of strike contacts still need review. The UI has no live advertising or production credentials. No release or store submission.
+
+[Hosted Android validation](https://github.com/mhmmad444410aa-ai/Shinovaro/actions/runs/50859726775) passed on ccc40d3. All 37 local checks passed separately on both packs. The review movie combines two routes recorded at 30 and 20 fps and cuts the wait for the messenger in the second run. The four stills in store_assets/pass use scripted camera positions.
+
 # 0.3.0 · Moon pass
 
 Godot 4.8 stable Linux, 60 Hz fixed simulation. The results from source and from the Android resource pack matched. The external test driver loaded assets.sparsepck from the local APK using the desktop binary. The stage driver reads enemy positions and inputs movement, jumps and attacks. It does not replace player trials. Tests using specially arranged positions are separate from the full completions.

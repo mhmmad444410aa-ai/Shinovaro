@@ -29,4 +29,4 @@ In side missions use the horizontal stick and right action buttons. An exclamati
 
 This branch is for gameplay review. Store submission, production signing and campaign expansion remain pending.
 
-[Previous side mission recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)
+[Watch the two routes](store_assets/pass/review.mp4) · [Previous side mission recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)
