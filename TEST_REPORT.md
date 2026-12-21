@@ -69,3 +69,5 @@ The local Gradle build succeeded with Temurin 17.0.21.1 after supplying a full J
 Both use the same AndroidDebug certificate as the prebuilt template APK. The Gradle APK passed tools/verify.sh. bundletool 1.18.3 validate passed. Manifest dump confirmed com.mhmmad.shinovaro, 0.1.0 (1), API 24–36 and no uses-permission declarations. jarsigner verified the AAB with expected warnings about the self-signed, untimestamped debug certificate.
 
 The first GitHub runs revealed missing sdkmanager, a retired tools package and a missing template directory. The workflow now provisions each explicitly or skips the retired package. Check the latest Actions run for hosted results.
+
+[Hosted Android validation 50786044267](https://github.com/mhmmad444410aa-ai/Shinovaro/actions/runs/50786044267) passed at commit 1229e50 including import, headless checks, debug template export, APK inspection and artifact upload. Hosted debug signing is ephemeral. File hashes in this report refer to the local downloads.

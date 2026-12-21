@@ -23,3 +23,5 @@ On touchscreens use the left arrows and right action buttons. A raised weapon wi
 [Build guide](BUILD_GUIDE.md) · [Actual tests and gaps](TEST_REPORT.md) · [Name research](MARKET_RESEARCH.md) · [Assets](ASSET_LICENSES.md) · [Draft listings](store_assets/listings.md)
 
 This branch is for gameplay review. Store submission, production signing and campaign expansion remain pending.
+
+[31-second gameplay recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)
