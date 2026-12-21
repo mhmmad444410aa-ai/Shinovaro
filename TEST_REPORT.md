@@ -37,6 +37,8 @@ targetSdkVersion:'36'
 
 The Android debug APK passed signature verification, APK alignment, ARM ABI presence and arm64 segment alignment checks. The local debug certificate matches the previous local build. Installation and upgrade on a real phone remain untested. Store screenshots are scripted positions in the Linux Godot renderer. Art uses procedural joint transforms, pending a full skinning and animation pass. Static structures are batched, while character and wheel draw calls still need profiling on mobile.
 
+[Hosted Android checks](https://github.com/mhmmad444410aa-ai/Shinovaro/actions/runs/50787663155) passed for the 0.2.0 gameplay commit. The local Gradle debug AAB passed bundletool 1.18.3 validation and jarsigner verification with the same debug certificate. Godot logged a shutdown_adb_on_exit settings error after build completion. The AAB is 62057299 bytes with SHA-256 dc9bb04f922382dfdc6aee99066203478c449c29f254c0591e470846e8960f15. The 30.8 second review film contains four seconds of title artwork and 804 frames of scripted Godot gameplay recorded offline at 1280×720.
+
 ## Historical evidence for 0.1.0
 
 All results and issues below refer to the previous build.
