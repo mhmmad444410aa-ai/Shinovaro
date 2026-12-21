@@ -1,11 +1,16 @@
-# Shinovaro
-## Bamboo Valley · Moon pass · 0.3.0
+# Shinovaro · 0.4.0
 
-![In-engine combat capture](store_assets/shot1.png)
+![Third-person approach in Godot](store_assets/pass/view1.png)
 
-A returning swordsman finds the mill under occupation. Break the guard line, rescue a prisoner at the ruined crossing and confront Ren at the toll gate. Three playable stages are available for review. The name is provisional.
+## The mill at night
 
-Open project.godot with Godot 4.8 stable. Choose 01 to begin. The language selector cycles through six languages. First clears unlock the next encounter.
+Choose Play for the third-person mission. Move with the thumbstick or WASD. Push up to advance. Stay in the reeds on the left to slip past the sentry, or fight him on the open walkway. Push forward at the ladder to climb. Follow the courier to the roof edge and intercept him to earn Focus and weaken Ren. If he escapes, watch for the captain's longer lunge. The camera follows automatically.
+
+This is a short encounter for testing movement and timing. The new route and side mission 01 share a first-clear reward. Finishing either unlocks side mission 02. Language selection is at the lower left. Offline local progress is preserved.
+
+## Side missions
+
+The original three side-scrolling stages remain selectable as they unlock. Side mission screenshots and the earlier video in store_assets document that format. See [the new camera captures](store_assets/pass) for the new route. Open project.godot in Godot 4.8 stable.
 
 | Input | Action |
 | --- | --- |
@@ -18,10 +23,10 @@ Open project.godot with Godot 4.8 stable. Choose 01 to begin. The language selec
 | U | Spend 100 Focus for three strikes |
 | Esc | Pause or resume |
 
-On touchscreens use the horizontal stick and right action buttons. An exclamation mark signals an incoming attack. Break shields with a heavy strike, then change attacks. Shield guards and Ren punish a second uncharged heavy within 1.2 seconds. A charged strike or a parry counter bypasses this response. Jump at the first gap. Cut the gold binding on the raised span and wait for the bridge to land. In the next stage strike the cage on the elevated island before reaching the gate.
+In side missions use the horizontal stick and right action buttons. An exclamation mark signals an incoming attack. Break shields with a heavy strike, then change attacks. Shield guards and Ren punish a second uncharged heavy within 1.2 seconds. A charged strike or a parry counter bypasses this response. Jump at the first gap. Cut the gold binding on the raised span and wait for the bridge to land. In the next stage strike the cage on the elevated island before reaching the gate.
 
 [Build guide](BUILD_GUIDE.md) · [Actual tests and gaps](TEST_REPORT.md) · [Name research](MARKET_RESEARCH.md) · [Assets](ASSET_LICENSES.md) · [Draft listings](store_assets/listings.md)
 
 This branch is for gameplay review. Store submission, production signing and campaign expansion remain pending.
 
-[Gameplay recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)
+[Previous side mission recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)

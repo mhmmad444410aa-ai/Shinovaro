@@ -30,3 +30,11 @@ RETURN,Ren took the miller. His daughter is still inside.,أخذ رين الطح
 CLUE,He left a trail of red knots. Follow them across the ravine.,ترك أبي عُقدًا حمراء. اتبعها عبر الوادي.,Papai deixou nós vermelhos. Siga-os pela ravina.,Отец оставил красные узлы. Иди по ним через овраг.,Babam kırmızı düğümler bıraktı. Onları takip et.,父亲留下了红绳结。沿着它们穿过山谷。
 REN,Ren holds the last gate. Free the miller.,رين يحرس البوابة الأخيرة. حرّر الطحّان.,Ren guarda o último portão. Liberte o moleiro.,Рэн охраняет ворота. Освободите мельника.,Ren son kapıyı tutuyor. Değirmenciyi kurtar.,雷恩守着最后一道门。救出磨坊主。
 HOME,The mill turns again. The valley has bread.,دارت الطاحونة من جديد وعاد الخبز إلى الوادي.,O moinho voltou a girar. O vale tem pão.,Мельница снова работает. В долине есть хлеб.,Değirmen yeniden dönüyor. Vadide ekmek var.,磨坊重新运转。山谷里又有了面包。
+PLAY,PLAY,العب,JOGAR,ИГРАТЬ,OYNA,开始
+OLD,Side missions,المهمات الجانبية,Missões extras,Задания,Yan görevler,支线任务
+SHADOW,Keep left in the reeds to avoid the sentry,تسلّل بين القصب يسارًا لتجنّب الحارس,Esconda-se à esquerda nos juncos,Укройтесь в камышах слева,Solda sazlıklarda saklan,藏入左侧芦苇避开哨兵
+RUNG,Move forward at the ladder on the left,تقدّم عند السلّم على اليسار للصعود,Avance na escada à esquerda,Идите к лестнице слева,Soldaki merdivene doğru ilerle,沿左侧梯子向上爬
+SEEN,Spotted! Fight or run to the ladder,رآك الحارس! قاتل أو اهرب إلى السلّم,Lute ou corra até a escada,Вас заметили! Бегите к лестнице,Savaş ya da merdivene kaç,已暴露！战斗或逃向梯子
+HUNT,Catch the courier before he warns Ren,الحق بالرسول قبل أن يحذّر رين,Intercepte o mensageiro,Догоните гонца,Haberciyi yakala,在信使报警前追上他
+WEAK,Courier caught • Ren is unprepared,أمسكت بالرسول • باغت رين,Mensageiro capturado • ataque Ren,Гонец пойман • атакуйте Рэна,Haberci yakalandı • Ren’e saldır,已截住信使 • 突袭雷恩
+ALARM,Ren was warned • dodge his long lunge,وصل التحذير إلى رين • تفادَ اندفاعه الطويل,Ren foi avisado • desvie,Рэн предупреждён • уклоняйтесь,Ren uyarıldı • hamleden kaçın,雷恩已警觉 • 躲开长突刺

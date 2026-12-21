@@ -22,7 +22,7 @@ func run() -> void:
 	for locale in game.LANG:
 		var resource = load("res://localization/words.%s.translation"%locale)
 		var valid := true
-		for key in game.TITLES.slice(1)+game.GOALS.slice(1)+game.LABELS.slice(2)+["ROPE","RETURN","CLUE","REN","HOME","VALLEY","HP","STA","COUNTER","FALLEN","PAUSED","VICTORY","ERROR_SAVE","SUBTITLE","COINS","RESUME","RETRY","NEXT","HINT"]:
+		for key in game.TITLES.slice(1)+game.GOALS.slice(1)+game.LABELS.slice(2)+["PLAY","OLD","SHADOW","SEEN","RUNG","HUNT","WEAK","ALARM","ROPE","RETURN","CLUE","REN","HOME","VALLEY","HP","STA","COUNTER","FALLEN","PAUSED","VICTORY","ERROR_SAVE","SUBTITLE","COINS","RESUME","RETRY","NEXT","HINT"]:
 			if resource.get_message(key).is_empty():
 				valid=false
 		check(valid,"translation "+locale)

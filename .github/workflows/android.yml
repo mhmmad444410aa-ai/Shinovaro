@@ -54,7 +54,9 @@ jobs:
           set -eo pipefail
           godot --headless --import
           godot --headless --fixed-fps 60 --script tests/run.gd |& tee "$RUNNER_TEMP/tests.log"
-          ! grep -E 'SCRIPT ERROR|^ERROR:|^FAIL ' "$RUNNER_TEMP/tests.log"
+          godot --headless --fixed-fps 60 --script tests/pass.gd |& tee -a "$RUNNER_TEMP/tests.log"
+          if grep -E 'SCRIPT ERROR|^ERROR:|^FAIL ' "$RUNNER_TEMP/tests.log"; then exit 1; fi
+          test "$(grep -c 'PASS bridge duel' "$RUNNER_TEMP/tests.log")" = 2
           grep -F 'PASS backup recovery' "$RUNNER_TEMP/tests.log"
       - name: Export and inspect
         run: |

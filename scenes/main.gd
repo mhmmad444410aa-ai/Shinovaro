@@ -19,6 +19,10 @@ var foes: Array[Fighter] = []
 var cam := Camera3D.new()
 var ui := Control.new()
 var level := 0
+const Gorge=preload("res://environments/gorge.gd")
+const PassMission=preload("res://levels/pass.gd")
+const TITLE_ART=preload("res://assets/title.png")
+var mission:PassMission
 var hit_delay:=-1.0
 var queued_hit:Callable
 var advance_left:=0.0
@@ -83,7 +87,10 @@ func start(id: int) -> void:
 	advance_left=0
 	trail.clear()
 	mode = "menu" if id==0 else "play"
-	world = Valley.new()
+	mission=null
+	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+	cam.rotation=Vector3(-.13,0,0)
+	world = Gorge.new() if id==4 else Valley.new()
 	add_child(world)
 	world.build(id)
 	hero = spawn(0,0)
@@ -106,6 +113,9 @@ func start(id: int) -> void:
 	cam.size = 2.46 if id==0 else 5.85
 	cam.position = Vector3(-.84 if id==0 else 1.75,2.35 if id==0 else 2.53,11)
 	match id:
+		4:
+			mission=PassMission.new()
+			mission.enter(self)
 		0:
 			hero.art.menu=true
 		1:
@@ -163,6 +173,8 @@ func spawn(role: int, x: float) -> Fighter:
 
 func clear_keys() -> void:
 	touches.clear()
+	if mission:
+		mission.stick=Vector2.ZERO
 	stick_id=-2
 	stick_axis=0
 	held.clear()
@@ -192,7 +204,12 @@ func centre(i: int) -> Vector2:
 	var s:=ui.size
 	return [Vector2(88,s.y-117),Vector2(212,s.y-117),s-Vector2(72,246),s-Vector2(110,111),s-Vector2(192,238),s-Vector2(251,95),s-Vector2(319,200),s-Vector2(433,102)][i]
 
-func steer(x:float)->void:
+func steer(p:Vector2)->void:
+	var x:=p.x
+	if mission:
+		mission.stick=((p-Vector2(150,ui.size.y-117))/66).limit_length()
+		if mission.stick.length()<.15:
+			mission.stick=Vector2.ZERO
 	stick_axis=clampf((x-150)/62,-1,1)
 	touches[stick_id]=-1 if absf(stick_axis)<.16 else (0 if stick_axis<0 else 1)
 
@@ -202,9 +219,9 @@ func menu_rect(i: int) -> Rect2:
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenDrag and mode=="play":
 		if e.index==stick_id:
-			steer(e.position.x)
+			steer(e.position)
 	if e is InputEventMouseMotion and stick_id==-1 and mode=="play":
-		steer(e.position.x)
+		steer(e.position)
 	if e is InputEventKey and not e.echo:
 		if e.pressed and e.keycode==KEY_ESCAPE:
 			mode = "paused" if mode=="play" else ("play" if mode=="paused" else mode)
@@ -213,6 +230,8 @@ func _input(e: InputEvent) -> void:
 			choose(0)
 		elif mode=="play":
 			var i := KEYS.find(e.keycode)
+			if e.keycode==KEY_W: i=8
+			if e.keycode==KEY_S: i=9
 			if e.pressed:
 				held[i] = true
 				press(i)
@@ -221,20 +240,29 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.device!=-1):
 		var finger: int = e.index if e is InputEventScreenTouch else -1
 		touches.erase(finger)
+		if finger==stick_id and mission:
+			mission.stick=Vector2.ZERO
 		if finger==stick_id:
 			stick_id=-2
 			stick_axis=0
 		if not e.pressed:
 			return
 		var p: Vector2 = e.position
-		if mode=="menu" and Rect2(76,24,310,60).has_point(p):
+		if mode=="menu" and Rect2(60,608,424,73).has_point(p):
 			language = (language+1)%LANG.size()
 			TranslationServer.set_locale(LANG[language])
 			prefs.set_value("ui","locale",LANG[language])
 			prefs.save("user://settings.cfg")
 			return
+		if mode=="menu":
+			if Rect2(46,283,430,97).has_point(p):
+				choose(0)
+			for i in save.unlocked:
+				if Rect2(65,425+i*59,434,56).has_point(p):
+					choose(i+1)
+			return
 		if mode!="play":
-			for i in 3:
+			for i in 2:
 				if menu_rect(i).has_point(p):
 					choose(i)
 		elif p.x>ui.size.x-92 and p.y<90:
@@ -243,7 +271,7 @@ func _input(e: InputEvent) -> void:
 		else:
 			if p.distance_to(Vector2(150,ui.size.y-117))<=111 and stick_id==-2:
 				stick_id=finger
-				steer(p.x)
+				steer(p)
 				return
 			for i in range(2,8):
 				if p.distance_to(centre(i))<(69 if i==3 else 55):
@@ -254,8 +282,10 @@ func _input(e: InputEvent) -> void:
 func choose(i: int) -> void:
 	sound.play(3)
 	if mode=="menu":
-		if i<save.unlocked:
-			start(i+1)
+		if i==0:
+			start(4)
+		elif i<=save.unlocked:
+			start(i)
 	elif i==1:
 		start(0)
 	elif i==0:
@@ -304,7 +334,7 @@ func resolve(action:int,reach:float,power:int,charged:bool,repeated:bool,riposte
 	var heavy:=action==4
 	var special:=action>=7
 	for enemy in foes:
-		if not hero.close_to(enemy,reach):
+		if (mission and enemy==mission.courier) or not hero.close_to(enemy,reach):
 			continue
 		impact=enemy.position+Vector3.UP*1.13
 		impact_left=.19
@@ -321,7 +351,12 @@ func resolve(action:int,reach:float,power:int,charged:bool,repeated:bool,riposte
 			continue
 		if enemy.guard:
 			gain(22)
-		enemy.damage(power,hero.face,.1 if enemy.kind==5 and not heavy else (.72 if heavy else .27))
+		if mission and enemy==mission.captain and enemy.wind>0 and not riposte and not charged:
+			enemy.hp=maxi(0,enemy.hp-roundi(power*.48))
+		else:
+			enemy.damage(power,hero.face,.1 if enemy.kind==5 and not heavy else (.72 if heavy else .27))
+			if mission:
+				enemy.velocity=hero.heading*3.2
 		if not special:
 			gain(6 if previous==action else 17)
 		sound.play(1)
@@ -341,12 +376,12 @@ func resolve(action:int,reach:float,power:int,charged:bool,repeated:bool,riposte
 func defend(enemy: Fighter) -> void:
 	if dodge>0 or strikes>0:
 		gain(24)
-	elif hero.guard and hero.face!=enemy.face and guard_time<=.17:
+	elif hero.guard and (hero.heading.dot(enemy.heading)<-.25 if mission else hero.face!=enemy.face) and guard_time<=.17:
 		enemy.damage(0,hero.face,1)
 		sound.play(2)
 		gain(38)
 		counter = .78
-	elif hero.guard and hero.face!=enemy.face and stamina>=18:
+	elif hero.guard and (hero.heading.dot(enemy.heading)<-.25 if mission else hero.face!=enemy.face) and stamina>=18:
 		stamina -= 18
 	else:
 		hero.damage([0,12,16,14,10,21][enemy.kind],enemy.face,.32)
@@ -379,7 +414,7 @@ func _physics_process(dt: float) -> void:
 	if hero.is_on_floor():
 		grace = .11
 		air = true
-	var axis := int(down(1))-int(down(0))
+	var axis := 0 if mission else int(down(1))-int(down(0))
 	hero.guard = down(6) and hero.stun<=0 and dodge<=0 and hero.recovery<=0
 	guard_time = guard_time+dt if hero.guard else 0.0
 	if charge>0 and not down(4) and buffer<=0 and pending==4:
@@ -394,7 +429,7 @@ func _physics_process(dt: float) -> void:
 		queued_hit=Callable()
 		hit_delay=-1
 		advance_left=0
-	if hero.stun<=0:
+	if hero.stun<=0 and (not mission or mission.ascent==0):
 		if hit_delay>=0:
 			hit_delay-=dt
 			if hit_delay<0:
@@ -436,14 +471,18 @@ func _physics_process(dt: float) -> void:
 			hero.velocity.x = hero.face*9.3
 	hero.art.dodge=dodge>0 and hit_delay<0 and hero.art.action_left<=0
 	hero.art.charging=charge>.12
-	hero.tick(dt)
+	if mission:
+		mission.control(dt)
+	else:
+		hero.tick(dt)
 	if hero.art.action_left>0:
 		trail.append(hero.art.tip.global_position)
 		if trail.size()>6:
 			trail.remove_at(0)
 	else:
 		trail.clear()
-	hero.position.x = clampf(hero.position.x,-2,11 if level==3 else target+1)
+	if not mission:
+		hero.position.x = clampf(hero.position.x,-2,11 if level==3 else target+1)
 	for body in fallen.duplicate():
 		body.art.animator.advance(dt)
 		body.flash-=dt
@@ -459,7 +498,7 @@ func _physics_process(dt: float) -> void:
 			enemy.flash=.66
 			fallen.append(enemy)
 			continue
-		if enemy.think(hero,dt,slot):
+		if (mission.enemy_turn(enemy,dt,slot) if mission else enemy.think(hero,dt,slot)):
 			defend(enemy)
 		if enemy.wind>0:
 			slot = false
@@ -471,6 +510,9 @@ func _physics_process(dt: float) -> void:
 				enemy.position.x=maxf(22.86,enemy.position.x)
 		if level==3:
 			enemy.position.x = clampf(enemy.position.x,-2,11)
+	if mission:
+		mission.finish_frame(dt)
+		return
 	cam.position.x = lerpf(cam.position.x,hero.position.x+(1.12 if hero.face==1 else -.7),dt*5)+hurt*.1*sin(clock*80)
 	cam.position.y = lerpf(cam.position.y,2.53+maxf(0,hero.position.y)*.57,dt*5)
 	if hero.hp<=0 or hero.position.y< -3:
@@ -536,34 +578,49 @@ func paint() -> void:
 	var gold:=Color("ffce79")
 	var dark:=Color("0b131bea")
 	var ivory:=Color("fff4d9")
+	if mode=="menu":
+		ui.draw_rect(Rect2(Vector2.ZERO,ui.size),Color("08101b"))
+		var rect:=Rect2(Vector2.ZERO,Vector2(ui.size.x,ui.size.x*9/16))
+		if rect.size.y>ui.size.y:
+			rect=Rect2(Vector2.ZERO,Vector2(ui.size.y*16/9,ui.size.y))
+		ui.draw_texture_rect(TITLE_ART,rect,false)
+		if rect.size.x<ui.size.x:
+			ui.draw_rect(Rect2(rect.size.x,0,ui.size.x-rect.size.x,ui.size.y),Color("0c1721"))
+		slash_panel(Rect2(52,292,411,79),Color("b42c18e8"),28)
+		for j in 34:
+			var x:=62+sin(j*5.77)*24
+			var y:=295+2.13*j
+			ui.draw_line(Vector2(x,y),Vector2(441+sin(j*2.56)*37,y-4),Color(.73,.19,.08,.44),2)
+		ui.draw_colored_polygon(PackedVector2Array([Vector2(120,312),Vector2(149,330),Vector2(120,348)]),ivory)
+		label(Vector2(175,347),tr("PLAY"),43,ivory)
+		label(Vector2(76,409),tr("OLD"),18,gold)
+		for i in save.unlocked:
+			var y:=430+i*59
+			ui.draw_line(Vector2(76,y),Vector2(462,y),Color("cfa36872"),1)
+			label(Vector2(78,y+36),"0%d"%(i+1),16,gold)
+			label(Vector2(127,y+36),tr(TITLES[i+1]),20,ivory)
+		label(Vector2(74,652),"‹   "+NAMES[language]+"   ›",20,gold)
+		slash_panel(Rect2(ui.size.x-155,24,126,44),dark)
+		ui.draw_arc(Vector2(ui.size.x-123,46),9,0,TAU,20,gold,3)
+		label(Vector2(ui.size.x-103,54),str(save.coins),20,ivory)
+		return
 	if mode!="play":
 		for i in 90:
 			ui.draw_rect(Rect2(i*9,0,9.1,ui.size.y),Color(.016,.048,.072,.98*(1.0-smoothstep(.26,.92,i/90.0))))
-		if mode=="menu":
-			label(Vector2(78,62),"‹   "+NAMES[language]+"   ›",18,ivory)
-		ui.draw_line(Vector2(78,117),Vector2(127,117),gold,2)
-		label(Vector2(144,123),tr("VALLEY"),17,gold)
-		if mode=="menu":
-			var title_font:=ThemeDB.fallback_font
-			ui.draw_string(title_font,Vector2(72,212),"SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,76,ivory)
-			ui.draw_line(Vector2(79,229),Vector2(514,229),Color("deb370aa"),1)
-			glyph(Vector2(513,229),[-6,0,0,-5,6,0,0,5,-6,0],gold,2)
-		else:
-			label(Vector2(72,213),tr({"lost":"FALLEN","paused":"PAUSED","won":"VICTORY","error":"ERROR_SAVE"}[mode]),56,ivory)
+		label(Vector2(78,123),tr("VALLEY"),17,gold)
+		label(Vector2(72,213),tr({"lost":"FALLEN","paused":"PAUSED","won":"VICTORY","error":"ERROR_SAVE"}[mode]),56,ivory)
 		label(Vector2(79,255),tr("SUBTITLE"),23,gold)
 		ui.draw_arc(Vector2(387,247),9,0,TAU,22,gold,3,true)
 		label(Vector2(406,254),str(save.coins),20,ivory)
-		for i in (save.unlocked if mode=="menu" else 2):
+		for i in 2:
 			var r:=menu_rect(i)
 			var active: bool=i==0
 			slash_panel(r,Color("bd321d") if active else Color("102432ea"))
 			slash_panel(Rect2(r.position,Vector2(18,64)),gold)
-			var title:String=tr(TITLES[i+1]) if mode=="menu" else tr("VALLEY" if i else {"paused":"RESUME","lost":"RETRY","won":"NEXT","error":"RETRY"}[mode])
-			if mode=="menu":
-				label(r.position+Vector2(29,41),"0%d"%(i+1),19,gold)
+			var title:String=tr("VALLEY" if i else {"paused":"RESUME","lost":"RETRY","won":"NEXT","error":"RETRY"}[mode])
 			label(r.position+Vector2(73,41),title,20,ivory)
 			glyph(r.position+Vector2(380,32),[-4,-7,3,0,-4,7],gold,2)
-		label(Vector2(78,632),tr((["","CLUE","REN","HOME"][level]) if mode=="won" else "HINT"),16,ivory)
+		label(Vector2(78,632),tr((["","CLUE","REN","HOME","VICTORY"][level]) if mode=="won" else "HINT"),16,ivory)
 		return
 	var origin:=Vector2(62,58)
 	ui.draw_circle(origin,39,dark)
@@ -576,7 +633,12 @@ func paint() -> void:
 		slash_panel(Rect2(92,y,span+6,17),dark,6)
 		if value>0:
 			slash_panel(Rect2(95,y+3,span*value*.01,11),[Color("fa4936"),gold,Color("39e4dc")][i],minf(5,span*value*.005))
-	if level==1 and not world.open and hero.position.x>10:
+	if mission:
+		slash_panel(Rect2(358,22,651,46),dark)
+		label(Vector2(380,52),tr(mission.goal),18,ivory)
+		if mission.spotted>0 and not mission.detected:
+			ui.draw_rect(Rect2(483,72,360*mission.spotted,5),gold)
+	elif level==1 and not world.open and hero.position.x>10:
 		var lock_pos:=cam.unproject_position(Vector3(16.84,2.67,0))
 		glyph(lock_pos+Vector2(0,sin(clock*6)*6),[-13,-10,0,2,13,-10],gold,5)
 		slash_panel(Rect2(358,22,651,46),dark)
@@ -589,6 +651,8 @@ func paint() -> void:
 	for offset in [-5,5]:
 		ui.draw_line(Vector2(ui.size.x-53+offset,44),Vector2(ui.size.x-53+offset,62),ivory,4)
 	for e in foes:
+		if mission and ((e==mission.sentry and not mission.detected) or cam.is_position_behind(e.position) or e.position.distance_to(hero.position)>8 or e==mission.courier):
+			continue
 		var p:=cam.unproject_position(e.position+Vector3.UP*(2.51 if e.kind==5 else 2.04))
 		slash_panel(Rect2(p.x-42,p.y,84,9),dark,3)
 		slash_panel(Rect2(p.x-40,p.y+2,80.*e.hp/[100,40,55,32,36,170][e.kind],5),Color("ff6342"),2)
@@ -602,6 +666,9 @@ func paint() -> void:
 		ui.draw_arc(pad,81,d*PI/2-.99,d*PI/2+.99,30,Color("e3eaf8aa"),2,true)
 		glyph(pad+Vector2(69*d,0),[-4*d,-10,4*d,0,-4*d,10],ivory,2)
 	var thumb:=pad+Vector2(slide*55,0)
+	if mission:
+		thumb=pad+mission.stick*56
+		glyph(pad+Vector2.UP*68,[-8,4,0,-4,8,4],ivory,2)
 	ui.draw_circle(thumb,35,Color("122538dd"))
 	ui.draw_arc(thumb,34,0,TAU,36,gold,2,true)
 	ui.draw_circle(thumb,8,ivory)

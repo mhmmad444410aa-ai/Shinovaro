@@ -35,6 +35,10 @@ func setup(role: int, x: float, y: float) -> void:
 	face = 1 if role == 0 else -1
 
 func close_to(other: CharacterBody3D, distance: float) -> bool:
+	if spatial:
+		var delta_pos:=other.position-position
+		var flat:=Vector3(delta_pos.x,0,delta_pos.z)
+		return absf(delta_pos.y)<1.42 and flat.length()<distance+.25 and heading.dot(flat.normalized())>.18
 	var dx := (other.position.x-position.x)*face
 	return dx >= -.31 and dx <= distance+.31 and absf(position.y-other.position.y)<1.46
 
@@ -44,13 +48,17 @@ func tick(dt: float) -> void:
 	flash = maxf(0,flash-dt)
 	velocity.y -= 24*dt
 	move_and_slide()
-	position.z = 0
+	if not spatial:
+		position.z = 0
 	art.look=face
 	art.hurt=stun
 	art.lift = move_toward(art.lift,0.0 if is_on_floor() else 1.0,dt*8)
-	art.pose(dt,minf(1,absf(velocity.x)/4),wind,guard)
+	art.pose(dt,minf(1,Vector2(velocity.x,velocity.z).length()/4),wind,guard)
 	art.position.x = sin(stun*60)*.07
 	art.rotation.z = .25*minf(1,stun*10)
+	if spatial:
+		art.rotation.y=lerp_angle(art.rotation.y,atan2(heading.x,heading.z),minf(1,dt*17))
+		suit.update_pose(dt)
 
 func damage(amount: int, direction: int, duration: float) -> void:
 	hp = maxi(0,hp-amount)
@@ -93,3 +101,19 @@ func think(hero: CharacterBody3D, dt: float, slot: bool) -> bool:
 		guard = false
 		wind = .39 if phase else [.0,.56,.72,.69,.41,.78][kind]
 	return false
+
+var suit:Node3D
+var spatial:=false
+var heading:=Vector3.RIGHT
+
+func equip()->void:
+	spatial=true
+	suit=preload("mantle.gd").new()
+	art.add_child(suit)
+	suit.build(art,kind)
+
+func aim(direction:Vector3)->void:
+	direction.y=0
+	if direction.length_squared()>.002:
+		heading=direction.normalized()
+		face=1 if heading.x>=0 else -1
