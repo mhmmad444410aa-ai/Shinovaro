@@ -1,3 +1,52 @@
+# 0.3.0 · Moon pass
+
+Godot 4.8 stable Linux, 60 Hz fixed simulation. The results from source and from the Android resource pack matched. The external test driver loaded assets.sparsepck from the local APK using the desktop binary. The stage driver reads enemy positions and inputs movement, jumps and attacks. It does not replace player trials. Tests using specially arranged positions are separate from the full completions.
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS translation en_GB
+PASS translation ar
+PASS translation pt_BR
+PASS translation ru
+PASS translation tr
+PASS translation zh_CN
+PASS multi-touch walk jump cut
+PASS pause releases touch
+PASS leaving range during wind-up evades the strike
+PASS bridge stays closed while lowering
+PASS bridge becomes traversable on landing
+PASS wind-up causes no instant damage
+PASS charged hit
+PASS ordinary guard
+PASS parry
+PASS perfect dodge
+PASS punish heavy repetition stage 1
+PASS punish heavy repetition stage 3
+PASS focus burst
+PASS stage 1 won (28.05994, -0.039184, 0.0) hp=100
+PASS stage 2 won (25.07847, -0.039184, 0.0) hp=100
+PASS stage 3 won (4.896666, -0.039349, 0.0) hp=58
+PASS once-only rewards
+PASS backup recovery
+PASS v1 import and negative clamp
+
+Signer #1 certificate SHA-256 digest: 0062f4c48d531e473f42cb6bb0cd6d091b1d2b6a87eb73f15e8ac7c4b9f31314
+package: name='com.mhmmad.shinovaro' versionCode='3' versionName='0.3.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+3f649c261f9ccc4606a5598dbac9deda7a85fcf5ceeb360f8e691021921bd3e3  /workspace/shared/downloads/Shinovaro-0.3.0.apk
+64950275 bytes
+```
+
+APK v2/v3, zipalign, both ARM libraries and 16 KiB ELF alignment of arm64 LOAD segments passed. Gradle debug AAB passed bundletool 1.18.3 validation and jarsigner with self-signed debug credentials. AAB size 64838897 bytes, SHA-256 0c2e71e9fe8782fa8eae1d508391f994f8b587fdfaf5e52dac7faaf96bfef673. No permissions reported in either manifest. Both local signatures match the earlier local debug certificate. Godot logged an EditorSettings error on ADB shutdown after Gradle reported build completion.
+
+The attack uses an authored contact time per clip and a directional range and height test at contact. The sword-tip trail follows the skeleton. Further work includes per-bone collision checks, retargeting refinements, environmental detail, balance, responsive layout trials, native language review, hardware installation and sustained frame rate measurement. No device or emulator result is available. The Android debug credentials are unsuitable for store publication.
+
+[GitHub Actions run 50813336077](https://github.com/mhmmad444410aa-ai/Shinovaro/actions/runs/50813336077) passed on c89c791. The review film opens with 2.5 seconds of title artwork followed by 850 frames of in-engine recording at 1280×720. The seven 1920×1080 stills use scripted positions. Neither media set measures device performance.
+
+## Historical tests from previous versions
+
 # 0.2.0 · Dusk gameplay revision
 
 The 21 checks below ran locally in Godot 4.8 headless at a fixed 60 Hz. All three stages were completed by the input driver, which now alternates heavy and light strikes. Separate regression cases check for guard retaliation against repeated uncharged heavy attacks. These checks do not measure enjoyment, real-world latency or mobile frame rate.

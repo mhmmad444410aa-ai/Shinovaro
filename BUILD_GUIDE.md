@@ -29,3 +29,9 @@ Use full Temurin 17.0.21.1 with javac, Android Build Tools 35.0.0 (also required
     java -jar bundletool-all-1.18.3.jar validate --bundle=../Shinovaro-debug.aab
 
 Do not upload these debug builds to stores. CI creates a separate disposable debug key on each run. APK upgrades between different keys are unsupported.
+
+## Resource smoke test
+
+Run `bash tools/check_pack.sh ../Shinovaro-0.3.0.apk` on a trusted local export. The desktop Godot executable reads the actual Android resource pack and the external regression driver. This does not exercise Android framework code, GPU drivers, APK installation or touch hardware.
+
+The three GLBs in assets/rigs are already prepared. To reproduce them from the pinned KayKit revision in ASSET_LICENSES.md, pass its Characters/gltf directory to `python3 tools/rigs.py`. Keep the original licence alongside the derived assets.
