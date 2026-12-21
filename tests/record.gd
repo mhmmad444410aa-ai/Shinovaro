@@ -25,7 +25,7 @@ func run() -> void:
 		await physics_frame
 	for level in [1,2,3]:
 		game.start(level)
-		var jumps := [5.9,10.6,16.0]
+		var jumps := [8.25] if level==1 else [5.9,10.6,16.0]
 		for frame in 2400:
 			await physics_frame
 			if game.mode!="play":
@@ -41,11 +41,13 @@ func run() -> void:
 					game.held[1 if dx>0 else 0]=true
 				if game.hero.recovery<.08:
 					game.press(3 if game.previous==4 else 4)
+			elif level==1 and x>=15.13 and not game.world.open:
+				game.press(3)
 			elif level==2 and x>=14 and is_instance_valid(game.cage):
 				game.press(3)
 			else:
 				game.held[1]=true
-				if level==2 and jumps.size() and x>=jumps[0] and game.hero.is_on_floor():
+				if level!=3 and jumps.size() and x>=jumps[0] and game.hero.is_on_floor():
 					game.press(2)
 					jumps.pop_front()
 		check(game.mode=="won","stage %d %s %s hp=%d"%[level,game.mode,game.hero.position,game.hero.hp])

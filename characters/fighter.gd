@@ -32,8 +32,6 @@ func setup(role: int, x: float, y: float) -> void:
 	art.build(Color(["ec4936","967869","427daa","b37c30","784d97","ac2830"][role]),reach,role)
 	if role == 5:
 		art.scale *= 1.24
-	if role == 2:
-		Figure.loft(art,Vector3(.43,.45,.29),[Vector3(0,.07,.2),Vector3(.6,.095,.41),Vector3(1,.07,.28)],Color("658692"))
 	face = 1 if role == 0 else -1
 
 func close_to(other: CharacterBody3D, distance: float) -> bool:
@@ -47,11 +45,12 @@ func tick(dt: float) -> void:
 	velocity.y -= 24*dt
 	move_and_slide()
 	position.z = 0
-	art.rotation.y = PI if face<0 else 0.0
+	art.look=face
+	art.hurt=stun
 	art.lift = move_toward(art.lift,0.0 if is_on_floor() else 1.0,dt*8)
-	art.pose(dt,minf(1,absf(velocity.x)/4),1.0 if wind>0 else clampf(flash*2,0,1),guard)
+	art.pose(dt,minf(1,absf(velocity.x)/4),wind,guard)
 	art.position.x = sin(stun*60)*.07
-	art.rotation.z += .25*minf(1,stun*10)
+	art.rotation.z = .25*minf(1,stun*10)
 
 func damage(amount: int, direction: int, duration: float) -> void:
 	hp = maxi(0,hp-amount)
@@ -71,6 +70,9 @@ func think(hero: CharacterBody3D, dt: float, slot: bool) -> bool:
 	if wind > 0:
 		if kind==5 and step%2==0 and wind<.17:
 			velocity.x = face*4.5
+		var contact:=.114 if phase else .152
+		if wind>contact and wind-dt<=contact:
+			art.swing(4 if phase else 0,.38)
 		wind = maxf(0,wind-dt)
 		if wind == 0:
 			flash = .23

@@ -19,8 +19,16 @@ var foes: Array[Fighter] = []
 var cam := Camera3D.new()
 var ui := Control.new()
 var level := 0
+var hit_delay:=-1.0
+var queued_hit:Callable
+var advance_left:=0.0
+var trail:=PackedVector3Array()
 var mode := "menu"
 var touches := {}
+var stick_id:=-2
+var stick_axis:=0.0
+var miller:Node3D
+var fallen:Array[Fighter]=[]
 var held := {}
 var stamina := 100.0
 var focus := 0.0
@@ -68,7 +76,12 @@ func start(id: int) -> void:
 	if world:
 		world.free()
 	foes.clear()
+	fallen.clear()
 	level = id
+	hit_delay=-1
+	queued_hit=Callable()
+	advance_left=0
+	trail.clear()
 	mode = "menu" if id==0 else "play"
 	world = Valley.new()
 	add_child(world)
@@ -94,11 +107,12 @@ func start(id: int) -> void:
 	cam.position = Vector3(-.84 if id==0 else 1.75,2.35 if id==0 else 2.53,11)
 	match id:
 		0:
-			hero.art.rotation.y = -.72
+			hero.art.menu=true
 		1:
 			spawn(1,6)
-			spawn(2,13)
-			spawn(4,19)
+			spawn(2,14)
+			foes[-1].position.y=1.03
+			spawn(4,25)
 		2:
 			spawn(3,4)
 			spawn(4,22)
@@ -107,13 +121,33 @@ func start(id: int) -> void:
 			cage.position = Vector3(15,2,0)
 			var prisoner := Fighter.Figure.new()
 			cage.add_child(prisoner)
-			prisoner.build(Color("4fd1ba"),.76)
+			prisoner.build(Color("4fd1ba"),.76,1)
+			prisoner.weapon.visible=false
+			prisoner.scale=Vector3.ONE*.82
 			for i in 6:
 				var bar := world.block(Vector3(14.25+.3*i,3,.65),Vector3(.09,2,.1),"2c2931")
 				bar.reparent(cage)
 		3:
 			spawn(5,6)
-	target = 22 if id==1 else 25
+			miller=Node3D.new()
+			world.add_child(miller)
+			miller.position=Vector3(8,0,-.63)
+			var captive:=Fighter.Figure.new()
+			miller.add_child(captive)
+			captive.build(Color.WHITE,.85,3)
+			captive.weapon.visible=false
+			captive.look=-1
+			captive.pose(.1,0,0,false)
+			for i in 6:
+				var grille:=world.block(Vector3(7.34+i*.26,1,-.21),Vector3(.054,2,.055),"263643")
+				grille.reparent(miller)
+			world.block(Vector3(8,2,-.6),Vector3(1.62,.13,1.25),"2c1919")
+	target = 28 if id==1 else 25
+	if id==2:
+		for x in [5,10,15,21]:
+			var y:=2.8 if x==15 else (1.9 if x==10 else .82)
+			for d in [-1,1]:
+				world.block(Vector3(x,y,-1.12),Vector3(.085,.47,.084),"df2117",false,d*.58)
 	if id in [1,2]:
 		world.block(Vector3(target,1.55,-.6),Vector3(.22,3.1,.3),"d23529")
 		world.block(Vector3(target,3,-.6),Vector3(2.5,.28,.4),"d23529")
@@ -129,6 +163,8 @@ func spawn(role: int, x: float) -> Fighter:
 
 func clear_keys() -> void:
 	touches.clear()
+	stick_id=-2
+	stick_axis=0
 	held.clear()
 	pending = -1
 	buffer = 0
@@ -153,16 +189,22 @@ func press(i: int) -> void:
 		charge = .01
 
 func centre(i: int) -> Vector2:
-	var s := ui.size
-	return [Vector2(95,s.y-99),Vector2(225,s.y-99),s-Vector2(85,208),s-Vector2(93,85),s-Vector2(217,92),s-Vector2(333,90),s-Vector2(210,211),s-Vector2(332,210)][i]
+	var s:=ui.size
+	return [Vector2(88,s.y-117),Vector2(212,s.y-117),s-Vector2(72,246),s-Vector2(110,111),s-Vector2(192,238),s-Vector2(251,95),s-Vector2(319,200),s-Vector2(433,102)][i]
+
+func steer(x:float)->void:
+	stick_axis=clampf((x-150)/62,-1,1)
+	touches[stick_id]=-1 if absf(stick_axis)<.16 else (0 if stick_axis<0 else 1)
 
 func menu_rect(i: int) -> Rect2:
 	return Rect2(76,312+i*79,414,64)
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenDrag and mode=="play":
-		if e.index in touches and touches[e.index]<2:
-			touches[e.index] = 0 if e.position.x<160 else 1
+		if e.index==stick_id:
+			steer(e.position.x)
+	if e is InputEventMouseMotion and stick_id==-1 and mode=="play":
+		steer(e.position.x)
 	if e is InputEventKey and not e.echo:
 		if e.pressed and e.keycode==KEY_ESCAPE:
 			mode = "paused" if mode=="play" else ("play" if mode=="paused" else mode)
@@ -179,6 +221,9 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.device!=-1):
 		var finger: int = e.index if e is InputEventScreenTouch else -1
 		touches.erase(finger)
+		if finger==stick_id:
+			stick_id=-2
+			stick_axis=0
 		if not e.pressed:
 			return
 		var p: Vector2 = e.position
@@ -196,8 +241,12 @@ func _input(e: InputEvent) -> void:
 			mode="paused"
 			clear_keys()
 		else:
-			for i in 8:
-				if p.distance_to(centre(i))<57:
+			if p.distance_to(Vector2(150,ui.size.y-117))<=111 and stick_id==-2:
+				stick_id=finger
+				steer(p.x)
+				return
+			for i in range(2,8):
+				if p.distance_to(centre(i))<(69 if i==3 else 55):
 					touches[finger] = i
 					press(i)
 					break
@@ -237,6 +286,7 @@ func attack(action: int) -> void:
 		strikes = 2 if action==7 else strikes
 	combo = (combo+1)%3 if hero.flash>0 else 0
 	hero.flash = .5
+	hero.art.swing(4 if special else (3 if heavy else combo),.29 if special else (.56 if heavy else .34))
 	hero.recovery = .52 if heavy else .29
 	var reach := 3.1 if special else (2.4 if heavy or dodge>0 else hero.reach)
 	var power := 54 if charged else (32 if heavy else 14+combo*3)
@@ -245,12 +295,20 @@ func attack(action: int) -> void:
 	if special:
 		power = 20
 		hero.recovery = .14
+	hit_delay=.27 if heavy else (.084 if special else [.13,.085,.11][combo])
+	advance_left=.14 if heavy else .075
+	queued_hit=resolve.bind(action,reach,power,charged,repeated,counter>0)
+	trail.clear()
+
+func resolve(action:int,reach:float,power:int,charged:bool,repeated:bool,riposte:bool)->void:
+	var heavy:=action==4
+	var special:=action>=7
 	for enemy in foes:
 		if not hero.close_to(enemy,reach):
 			continue
 		impact=enemy.position+Vector3.UP*1.13
 		impact_left=.19
-		if repeated and enemy.kind in [2,5] and not charged and counter<=0:
+		if repeated and enemy.kind in [2,5] and not charged and not riposte:
 			hero.damage(0,-hero.face,.26)
 			enemy.stun=0
 			enemy.recovery=0
@@ -258,7 +316,7 @@ func attack(action: int) -> void:
 			enemy.face=-hero.face
 			sound.play(2)
 			break
-		if enemy.guard and not heavy and not special and counter<=0:
+		if enemy.guard and not heavy and not special and not riposte:
 			hero.recovery = .45
 			continue
 		if enemy.guard:
@@ -268,6 +326,12 @@ func attack(action: int) -> void:
 			gain(6 if previous==action else 17)
 		sound.play(1)
 		freeze = .053
+	if level==1 and not world.open and hero.position.y>.61 and hero.face>0 and hero.position.x+reach>=16.7:
+		world.sever()
+		gain(25)
+		sound.play(2)
+		impact=Vector3(16.68,1.84,0)
+		impact_left=.19
 	if is_instance_valid(cage) and absf(hero.position.x-15)<1.8 and hero.position.y>1:
 		cage.free()
 		gain(25)
@@ -326,10 +390,20 @@ func _physics_process(dt: float) -> void:
 		else:
 			pending = 4
 			buffer = .16
+	if hero.stun>0:
+		queued_hit=Callable()
+		hit_delay=-1
+		advance_left=0
 	if hero.stun<=0:
-		if axis and dodge<=0 and strikes==0:
+		if hit_delay>=0:
+			hit_delay-=dt
+			if hit_delay<0:
+				queued_hit.call()
+				queued_hit=Callable()
+		if axis and hit_delay<0 and dodge<=0 and strikes==0:
 			hero.face = axis
-		hero.velocity.x = axis*(1.6 if hero.guard or charge>0 else 5.1)
+		var strength:=absf(stick_axis) if stick_id!=-2 else 1.0
+		hero.velocity.x = axis*(1.6 if hero.guard or charge>0 else 5.1)*strength
 		if hero.recovery<=0 and not hero.guard:
 			stamina = minf(100,stamina+dt*26)
 		if strikes>0 and hero.recovery<=0:
@@ -350,30 +424,63 @@ func _physics_process(dt: float) -> void:
 				attack(pending)
 				charge = 0
 				buffer = 0
+		if advance_left>0:
+			advance_left-=dt
+			var distance:=10.0
+			for foe in foes:
+				if hero.close_to(foe,3.0):
+					distance=minf(distance,absf(hero.position.x-foe.position.x))
+			if distance>1.13:
+				hero.velocity.x=hero.face*4.0
 		if dodge>0:
 			hero.velocity.x = hero.face*9.3
+	hero.art.dodge=dodge>0 and hit_delay<0 and hero.art.action_left<=0
+	hero.art.charging=charge>.12
 	hero.tick(dt)
+	if hero.art.action_left>0:
+		trail.append(hero.art.tip.global_position)
+		if trail.size()>6:
+			trail.remove_at(0)
+	else:
+		trail.clear()
 	hero.position.x = clampf(hero.position.x,-2,11 if level==3 else target+1)
-	var slot := true
+	for body in fallen.duplicate():
+		body.art.animator.advance(dt)
+		body.flash-=dt
+		if body.flash<=0:
+			fallen.erase(body)
+			body.queue_free()
+	var slot := not foes.any(func(other:Fighter)->bool: return other.wind>0)
 	for f in foes.duplicate():
 		var enemy: Fighter = f
 		if enemy.hp<=0 or enemy.position.y< -3:
 			foes.erase(enemy)
-			enemy.queue_free()
+			enemy.art.play_clip("Death_A",.62,.045,true)
+			enemy.flash=.66
+			fallen.append(enemy)
 			continue
 		if enemy.think(hero,dt,slot):
 			defend(enemy)
 		if enemy.wind>0:
 			slot = false
 		enemy.tick(dt)
+		if level==1:
+			if enemy.kind==2:
+				enemy.position.x=clampf(enemy.position.x,11.3,16.6)
+			if enemy.kind==4:
+				enemy.position.x=maxf(22.86,enemy.position.x)
 		if level==3:
 			enemy.position.x = clampf(enemy.position.x,-2,11)
-	cam.position.x = lerpf(cam.position.x,hero.position.x+1.35,dt*6)+hurt*.1*sin(clock*80)
+	cam.position.x = lerpf(cam.position.x,hero.position.x+(1.12 if hero.face==1 else -.7),dt*5)+hurt*.1*sin(clock*80)
 	cam.position.y = lerpf(cam.position.y,2.53+maxf(0,hero.position.y)*.57,dt*5)
 	if hero.hp<=0 or hero.position.y< -3:
 		mode="lost"
 	elif (level==3 and foes.is_empty()) or (hero.position.x>=target and ((level==1 and foes.is_empty()) or (level==2 and not is_instance_valid(cage)))):
 		mode = "won" if save.finish(level) else "error"
+		if level==3 and is_instance_valid(miller):
+			for grille in miller.get_children().slice(1):
+				grille.queue_free()
+			cam.position.x=5.6
 	if mode!="play":
 		clear_keys()
 
@@ -438,7 +545,9 @@ func paint() -> void:
 		label(Vector2(144,123),tr("VALLEY"),17,gold)
 		if mode=="menu":
 			var title_font:=ThemeDB.fallback_font
-			ui.draw_string(title_font,Vector2(72,213),"SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,75,ivory)
+			ui.draw_string(title_font,Vector2(72,212),"SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,76,ivory)
+			ui.draw_line(Vector2(79,229),Vector2(514,229),Color("deb370aa"),1)
+			glyph(Vector2(513,229),[-6,0,0,-5,6,0,0,5,-6,0],gold,2)
 		else:
 			label(Vector2(72,213),tr({"lost":"FALLEN","paused":"PAUSED","won":"VICTORY","error":"ERROR_SAVE"}[mode]),56,ivory)
 		label(Vector2(79,255),tr("SUBTITLE"),23,gold)
@@ -454,7 +563,7 @@ func paint() -> void:
 				label(r.position+Vector2(29,41),"0%d"%(i+1),19,gold)
 			label(r.position+Vector2(73,41),title,20,ivory)
 			glyph(r.position+Vector2(380,32),[-4,-7,3,0,-4,7],gold,2)
-		label(Vector2(78,632),tr("HINT"),16,ivory)
+		label(Vector2(78,632),tr((["","CLUE","REN","HOME"][level]) if mode=="won" else "HINT"),16,ivory)
 		return
 	var origin:=Vector2(62,58)
 	ui.draw_circle(origin,39,dark)
@@ -467,8 +576,13 @@ func paint() -> void:
 		slash_panel(Rect2(92,y,span+6,17),dark,6)
 		if value>0:
 			slash_panel(Rect2(95,y+3,span*value*.01,11),[Color("fa4936"),gold,Color("39e4dc")][i],minf(5,span*value*.005))
-	if clock<3.7:
-		var text:=tr(GOALS[level])
+	if level==1 and not world.open and hero.position.x>10:
+		var lock_pos:=cam.unproject_position(Vector3(16.84,2.67,0))
+		glyph(lock_pos+Vector2(0,sin(clock*6)*6),[-13,-10,0,2,13,-10],gold,5)
+		slash_panel(Rect2(358,22,651,46),dark)
+		label(Vector2(380,52),tr("ROPE"),18,gold)
+	elif clock<3.7 or (level==1 and hero.position.x>25 and not foes.is_empty()):
+		var text:=tr("FIRST" if clock>=3.7 else ["","RETURN","SECOND","REN"][level])
 		slash_panel(Rect2(358,22,651,46),dark)
 		label(Vector2(380,52),text,18,ivory)
 	ui.draw_circle(Vector2(ui.size.x-53,53),30,dark)
@@ -481,25 +595,40 @@ func paint() -> void:
 		if e.wind>0 or e.guard:
 			ui.draw_circle(p+Vector2.UP*23,16,Color("a62a1a") if e.wind>0 else dark)
 			label(p+Vector2(-4,-16),"!" if e.wind>0 else "◆",19,ivory)
-	for i in 8:
+	var pad:=Vector2(150,ui.size.y-117)
+	var slide:=stick_axis if stick_id!=-2 else float(int(down(1))-int(down(0)))
+	ui.draw_circle(pad,85,Color("05101c87"))
+	for d in [-1,1]:
+		ui.draw_arc(pad,81,d*PI/2-.99,d*PI/2+.99,30,Color("e3eaf8aa"),2,true)
+		glyph(pad+Vector2(69*d,0),[-4*d,-10,4*d,0,-4*d,10],ivory,2)
+	var thumb:=pad+Vector2(slide*55,0)
+	ui.draw_circle(thumb,35,Color("122538dd"))
+	ui.draw_arc(thumb,34,0,TAU,36,gold,2,true)
+	ui.draw_circle(thumb,8,ivory)
+	for i in range(2,8):
 		var c:=centre(i)
 		var prime:=i==3 or (i==7 and focus>=100)
-		var r:=51 if prime else 43
-		var col:=gold if prime else ivory
-		ui.draw_circle(c,r,Color("b6341cee") if down(i) or prime else Color("071721b8"))
+		var r:=65 if i==3 else 44
+		var col:=Color("b4ffff") if i==7 and focus>=100 else (gold if prime else ivory)
+		ui.draw_circle(c,r,Color("bc4820e6") if down(i) else (Color("802921da") if prime else Color("091322bf")))
 		ui.draw_arc(c,r-3,.08,TAU-.08,48,col,2 if prime else 1,true)
+		if i==3:
+			ui.draw_arc(c,r-10,-2.33,2.33,48,Color("ffca7d99"),1,true)
+		if i==7 and focus>0:
+			ui.draw_arc(c,r+2,-PI/2,-PI/2+TAU*focus*.01,40,Color("63eaf4"),4,true)
 		button_icon(i,c,col)
-		if i>=2 and clock<4.5:
-			ui.draw_string(font,c+Vector2(-50,68),tr(LABELS[i]),HORIZONTAL_ALIGNMENT_CENTER,100,14,ivory)
+		if clock<4.5:
+			ui.draw_string(font,c+Vector2(-50,r+18),tr(LABELS[i]),HORIZONTAL_ALIGNMENT_CENTER,100,14,ivory)
 		if i==4 and charge>0:
 			ui.draw_arc(c,46,0,TAU*minf(1,charge/.48),36,gold,5,true)
 	if counter>0:
 		label(cam.unproject_position(hero.position+Vector3.UP*2.1),tr("COUNTER"),18,gold)
-	if hero.flash>.31:
-		var point:=cam.unproject_position(hero.position+Vector3.UP*1.12)
-		var a:=-1.1 if hero.face>0 else PI-1.1
-		for j in 3:
-			ui.draw_arc(point,ui.size.y*(.26+j*.012),a+j*.23,a+1.55,24,Color(1,.94,.71,(hero.flash-.31)*(4-j)),4-j,true)
+	if trail.size()>1:
+		for j in range(1,trail.size()):
+			var before:=cam.unproject_position(trail[j-1])
+			var now:=cam.unproject_position(trail[j])
+			ui.draw_line(before,now,Color(.52,.93,1,j*.13),j*2.0,true)
+			ui.draw_line(before,now,Color(1,1,1,j*.17),j*.72,true)
 	if impact_left>0:
 		var at:=cam.unproject_position(impact)
 		for i in 11:

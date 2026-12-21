@@ -5,7 +5,7 @@ bt="${ANDROID_HOME:?}/build-tools/36.1.0"
 "$bt/apksigner" verify --verbose --print-certs "$apk"
 "$bt/zipalign" -c -P 16 4 "$apk"
 info=$("$bt/aapt" dump badging "$apk")
-grep -F "package: name='com.mhmmad.shinovaro' versionCode='2' versionName='0.2.0'" <<<"$info"
+grep -F "package: name='com.mhmmad.shinovaro' versionCode='3' versionName='0.3.0'" <<<"$info"
 grep -F "sdkVersion:'24'" <<<"$info"
 grep -F "targetSdkVersion:'36'" <<<"$info"
 if grep -E '^uses-permission' <<<"$info"; then echo "Review permissions"; exit 1; fi

@@ -34,7 +34,7 @@ func platform(x: float, top: float, length: float) -> void:
 	var n:=ceili(length/.39)
 	for i in n:
 		var dx:=x-length*.5+(i+.5)*length/n
-		block(Vector3(dx,top-.085,0),Vector3(length/n-.012,.17,2.55+rng.randf_range(0,.16)),["583530","61392e","4f302c"].pick_random())
+		block(Vector3(dx,top-.085,0),Vector3(length/n-.012,.17,2.55+rng.randf_range(0,.16)),["303343","3d3c45","3e3942"][rng.randi_range(0,2)])
 		if i%5==0:
 			block(Vector3(dx,top-.58,1.22),Vector3(.19,1.12,.2),"221724")
 			block(Vector3(dx,top-.54,1.18),Vector3(.14,1.46,.12),"2c1e24",false,.83)
@@ -42,6 +42,14 @@ func platform(x: float, top: float, length: float) -> void:
 			block(Vector3(dx,top+.78,-1.19),Vector3(.181,.051,.19),"bf7031")
 	for y in [.32,.63]:
 		block(Vector3(x,top+y,-1.18),Vector3(length,.065,.075),"351d1f")
+	for edge in [-1,1]:
+		var end_x:float=x+edge*(length*.5-.59)
+		for row in 7:
+			var w:=1.32+.05*(row%2)
+			for side in [-1,1]:
+				block(Vector3(end_x+w*.25*side,top-.43-.29*row,1.08),Vector3(w*.49,.272,.39),["282937","333441","202534"][rng.randi_range(0,2)])
+	for i in range(1,n,3):
+		block(Vector3(x-length/2+i*length/n,top-.28,1.29),Vector3(.064,.27,.05),"252531")
 	block(Vector3(x,top-.16,1.28),Vector3(length,.05,.06),"955035")
 
 func lantern(x: float, y: float, z: float) -> void:
@@ -102,7 +110,7 @@ func build(level: int) -> void:
 	layer.layer=-1
 	add_child(layer)
 	layer.add_child(sky)
-	sky.texture=preload("res://assets/dusk.png")
+	sky.texture=preload("res://assets/pass.png") if level!=2 else preload("res://assets/dusk.png")
 	sky.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	sky.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var env:=WorldEnvironment.new()
@@ -110,24 +118,34 @@ func build(level: int) -> void:
 	env.environment.background_mode=Environment.BG_CANVAS
 	env.environment.background_canvas_max_layer=-1
 	env.environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color=Color("b5ccec")
-	env.environment.ambient_light_energy=.69
+	env.environment.ambient_light_color=Color("b0ccff")
+	env.environment.ambient_light_energy=.87
 	add_child(env)
 	var light:=DirectionalLight3D.new()
 	light.rotation_degrees=Vector3(-39,38,0)
-	light.light_color=Color("ffbf7e")
-	light.light_energy=1.37
+	light.light_color=Color("ffd5a0")
+	light.light_energy=1.07
 	light.shadow_enabled=true
+	var rim:=DirectionalLight3D.new()
+	rim.rotation_degrees=Vector3(-25,-156,0)
+	rim.light_color=Color("84cfff")
+	rim.light_energy=1.42
+	add_child(rim)
 	add_child(light)
 	match level:
 		0:
 			platform(0,0,9)
+			lantern(1.7,1.53,-1.6)
+			block(Vector3(1.7,2.7,-1.6),Vector3(.024,1.47,.024),"101928")
 			bamboo(2.25,-3)
 		1:
-			platform(10,0,28)
-			mill(12)
+			platform(2.5,0,13)
+			platform(14,1,6)
+			platform(26,0,7.1)
+			drawbridge()
+			mill(16)
 			bamboo(-2,-3)
-			bamboo(18,-4)
+			bamboo(20,-4)
 		2:
 			platform(2,0,10)
 			platform(10,1.1,3)
@@ -140,7 +158,7 @@ func build(level: int) -> void:
 			bamboo(-3,-5)
 			bamboo(10,-4)
 	if level>0:
-		for x in ([1,21] if level!=3 else [1,9]):
+		for x in ([1,27] if level==1 else ([1,21] if level==2 else [1,9])):
 			for side in [-1,1]:
 				block(Vector3(x+side*1.42,1.44,-2.7),Vector3(.21,4,.28),"502021")
 				lantern(x+side*1.01,2.19,-2.5)
@@ -188,7 +206,13 @@ func batch() -> void:
 
 func advance(dt: float, camera_x: float) -> void:
 	clock+=dt
-	if wheel:
+	if open and lowering<1:
+		lowering=minf(1,lowering+dt*1.82)
+		span.rotation.z=lerpf(PI*.5,-.18,lowering*lowering)
+		if lowering>=1:
+			barrier.collision_layer=0
+			floor_body.collision_layer=1
+	if wheel and not open:
 		wheel.rotation.z=clock*.32
 	var view:=get_viewport().get_visible_rect().size
 	sky.size=Vector2(maxf(view.x*1.27,view.y*2.5),view.y)
@@ -197,3 +221,47 @@ func advance(dt: float, camera_x: float) -> void:
 		var x:=fposmod(i*4.37-clock*(.48+i%4*.17),14)-7
 		var y:=fposmod(i*2.87-clock*.37+.27*sin(i+clock),6)-1
 		sparks.multimesh.set_instance_transform(i,Transform3D(Basis(Vector3.BACK,clock*1.7+i),Vector3(camera_x+x,y,1.4)))
+
+var span:Node3D
+var binding:Node3D
+var open:=false
+var lowering:=0.0
+var barrier:StaticBody3D
+var floor_body:StaticBody3D
+
+func drawbridge()->void:
+	span=Node3D.new()
+	add_child(span)
+	span.position=Vector3(17,.96,0)
+	for i in 15:
+		var board:=block(span.position+Vector3(.19+.37*i,-.072,0),Vector3(.352,.135,2.43),"5a3d34")
+		board.reparent(span)
+	for z in [-.95,.95]:
+		var beam:=block(span.position+Vector3(2.775,-.23,z),Vector3(5.55,.23,.158),"2a2026")
+		beam.reparent(span)
+	span.rotation.z=PI/2
+	var wall:=block(Vector3(17,3.55,0),Vector3(.19,5.5,2),"161b1f",true)
+	wall.visible=false
+	barrier=wall.get_child(0)
+	var deck_mesh:=block(Vector3(19.74,.375,0),Vector3(5.58,.18,2.32),"1e2024",true,-.18)
+	deck_mesh.visible=false
+	floor_body=deck_mesh.get_child(0)
+	floor_body.collision_layer=0
+	binding=Node3D.new()
+	add_child(binding)
+	for j in 4:
+		var rope:=block(Vector3(16.91,1.73+j*.081,0),Vector3(.73,.062,2.62),"ffac32")
+		rope.material_override.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		rope.reparent(binding)
+	var lamp:=OmniLight3D.new()
+	binding.add_child(lamp)
+	lamp.position=Vector3(16.26,1.92,.6)
+	lamp.light_color=Color("ff8c23")
+	lamp.omni_range=3
+	lamp.light_energy=2
+
+func sever()->void:
+	if open or not binding:
+		return
+	open=true
+	binding.queue_free()

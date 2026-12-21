@@ -12,7 +12,7 @@ Run from this directory with ANDROID_HOME set.
     bash tools/verify.sh ../Shinovaro-debug.apk
     adb install -r ../Shinovaro-debug.apk
 
-A clean import generates translation files. Repeat the import after CSV generation if initial resource warnings appear. The test save is isolated. tests/capture.gd writes /tmp/shot0.png through shot5.png using the real viewport. Use --resolution 1920x1080 with a display. For scripted footage run godot --fixed-fps 30 --write-movie /tmp/play.avi --script tests/record.gd.
+A clean import generates translation files. Repeat the import after CSV generation if initial resource warnings appear. The test save is isolated. tests/capture.gd writes /tmp/shot0.png through shot6.png using the real viewport. Use --resolution 1920x1080 with a display. For scripted footage run godot --fixed-fps 30 --write-movie /tmp/play.avi --script tests/record.gd.
 
 The default export uses official prebuilt templates. For Gradle, enable Gradle Build on a separate preset and run --install-android-build-template with the export command. Do not commit generated Android build directories. The debug workflow has no production signing access. A replacement debug certificate may prevent an in-place update. Keep test data isolated. Never replace the approved release key.
 

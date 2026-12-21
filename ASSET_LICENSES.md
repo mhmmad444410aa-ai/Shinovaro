@@ -1,6 +1,6 @@
 # Asset register
 
-* Geometry, movement, materials and environment generation were authored in GDScript for this project. No extracted game assets, downloaded meshes or music.
+* Characters use licensed external meshes and animation clips listed below. Weapons, armour additions, bridge, mill, lighting, movement logic and effects use project-specific GDScript. No music.
 * The sound effects are synthesised by audio/sound.gd. No external recordings.
 * assets/icon.png is an OpenAI image generation output made for this project, resized to 512 square. No source stock asset. Review branding and platform disclosure requirements before publication. No guarantee of exclusivity.
 * store_assets contains original in-engine test captures with scripted positioning. SystemFont uses installed device fonts. No system font files are redistributed separately.
@@ -8,3 +8,5 @@
 * No project-wide public asset licence or proof of ownership follows from hosting this repository.
 * store_assets/feature.png is a 1024 × 500 OpenAI-generated promotional illustration based on the icon. It is separate from gameplay captures.
 * assets/dusk.png is an original OpenAI-generated distant landscape used as a scrolling backdrop. The foreground mill, bridge, bamboo, fighters, weapons, and effects use game geometry or drawing code. The panorama does not supply character animation.
+* assets/pass.png is an OpenAI-generated moonlit landscape used as distant scenery in the menu and stages 1 and 3. All actors and traversable surfaces are 3D geometry.
+* assets/rigs/{Rogue_Hooded,Knight,Barbarian}.glb and their embedded palettes and extracted texture copies come from [KayKit Adventurers 1.0 by Kay Lousberg](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf). [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) permits commercial use. The original licence is in assets/rigs/LICENSE.txt. tools/rigs.py retains 16 clips and repacks their buffers. Runtime modifications include resized head geometry and gear, material changes, masked faces, scarves, armour and weapons attached to the animated bones. Other games supplied no models, animations or recordings.
