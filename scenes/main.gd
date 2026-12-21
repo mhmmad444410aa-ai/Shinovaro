@@ -38,6 +38,9 @@ var freeze := 0.0
 var target := 0.0
 var cage: Node3D
 var strikes := 0
+var impact:=Vector3.ZERO
+var impact_left:=0.0
+var last_heavy:=-10.0
 var hurt := 0.0
 var clock := 0.0
 
@@ -84,9 +87,11 @@ func start(id: int) -> void:
 	air = true
 	hurt = 0
 	clock = 0
+	impact_left=0
+	last_heavy=-10
 	cage = null
-	cam.size = 3.6 if id==0 else 7.6
-	cam.position = Vector3(-1.35 if id==0 else 2.8,2.42 if id==0 else 3.48,11)
+	cam.size = 2.46 if id==0 else 5.85
+	cam.position = Vector3(-.84 if id==0 else 1.75,2.35 if id==0 else 2.53,11)
 	match id:
 		0:
 			hero.art.rotation.y = -.72
@@ -218,6 +223,9 @@ func gain(n: float) -> void:
 func attack(action: int) -> void:
 	var special := action>=7
 	var heavy := action==4
+	var repeated:=heavy and previous==4 and clock-last_heavy<1.2
+	if heavy:
+		last_heavy=clock
 	var charged := heavy and charge>=.48
 	var cost := 0 if special else (26 if heavy else 11)
 	if stamina<cost or (action==7 and focus<100):
@@ -240,6 +248,16 @@ func attack(action: int) -> void:
 	for enemy in foes:
 		if not hero.close_to(enemy,reach):
 			continue
+		impact=enemy.position+Vector3.UP*1.13
+		impact_left=.19
+		if repeated and enemy.kind in [2,5] and not charged and counter<=0:
+			hero.damage(0,-hero.face,.26)
+			enemy.stun=0
+			enemy.recovery=0
+			enemy.wind=.34
+			enemy.face=-hero.face
+			sound.play(2)
+			break
 		if enemy.guard and not heavy and not special and counter<=0:
 			hero.recovery = .45
 			continue
@@ -275,11 +293,12 @@ func defend(enemy: Fighter) -> void:
 		freeze = .062
 
 func _physics_process(dt: float) -> void:
+	world.advance(dt if mode in ["play","menu"] else 0,cam.position.x)
 	ui.queue_redraw()
 	if mode=="menu":
 		clock += dt
 		hero.art.pose(dt,0,0,false)
-		cam.position.x = -1.35+.09*sin(clock)
+		cam.position.x = -.84+.06*sin(clock)
 		return
 	if mode!="play":
 		return
@@ -287,6 +306,7 @@ func _physics_process(dt: float) -> void:
 		freeze -= dt
 		return
 	clock += dt
+	impact_left=maxf(0,impact_left-dt)
 	hurt = maxf(0,hurt-dt)
 	dodge = maxf(0,dodge-dt)
 	counter = maxf(0,counter-dt)
@@ -349,7 +369,7 @@ func _physics_process(dt: float) -> void:
 		if level==3:
 			enemy.position.x = clampf(enemy.position.x,-2,11)
 	cam.position.x = lerpf(cam.position.x,hero.position.x+1.35,dt*6)+hurt*.1*sin(clock*80)
-	cam.position.y = lerpf(cam.position.y,3.48+maxf(0,hero.position.y)*.57,dt*5)
+	cam.position.y = lerpf(cam.position.y,2.53+maxf(0,hero.position.y)*.57,dt*5)
 	if hero.hp<=0 or hero.position.y< -3:
 		mode="lost"
 	elif (level==3 and foes.is_empty()) or (hero.position.x>=target and ((level==1 and foes.is_empty()) or (level==2 and not is_instance_valid(cage)))):
@@ -358,60 +378,131 @@ func _physics_process(dt: float) -> void:
 		clear_keys()
 
 func label(at: Vector2, value: String, px:=22, tint:=Color.WHITE) -> void:
-	var limit := 406 if mode!="play" else 608
+	var limit := (290 if at.y>=310 and at.y<=555 else 406) if mode!="play" else 608
 	while px>11 and font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>limit:
 		px -= 1
 	ui.draw_string(font,at,value,HORIZONTAL_ALIGNMENT_LEFT,-1,px,tint)
 
+func slash_panel(r: Rect2, col: Color, slope:=13.0) -> void:
+	var p:=r.position
+	var end:=r.end
+	ui.draw_colored_polygon(PackedVector2Array([p+Vector2(slope,0),Vector2(end.x,p.y),end-Vector2(slope,0),Vector2(p.x,end.y)]),col)
+
+func glyph(c: Vector2, points: Array, tint: Color, w:=3.5) -> void:
+	var line:=PackedVector2Array()
+	for i in range(0,points.size(),2):
+		line.append(c+Vector2(points[i],points[i+1]))
+	ui.draw_polyline(line,tint,w,true)
+
+func button_icon(i: int, c: Vector2, col: Color) -> void:
+	match i:
+		0,1:
+			var d:=1 if i==1 else -1
+			glyph(c,[-7*d,-19,10*d,0,-7*d,19],col,6)
+		2:
+			glyph(c,[-19,1,0,-17,19,1],col,5)
+			glyph(c,[-14,16,0,3,14,16],col)
+		3,4:
+			glyph(c,[-8,5,14,-19,23,-23,19,-12,-4,9],col,4)
+			glyph(c,[-15,-2,3,16],col,4)
+			glyph(c,[-5,7,-19,21],col,5)
+			if i==4:
+				glyph(c,[-21,-9,-24,-23,-11,-19,11,5],col)
+				glyph(c,[3,16,15,3],col)
+				glyph(c,[9,10,21,21],col,5)
+		5:
+			for x in [-10,5]:
+				glyph(c,[x-7,-15,x+7,0,x-7,15],col,5)
+		6:
+			glyph(c,[-17,-15,0,-21,17,-15,15,4,9,14,0,21,-9,14,-15,4,-17,-15],col)
+			glyph(c,[0,-13,0,12],col)
+		7:
+			for k in 4:
+				var a:=k*PI*.5
+				var shape:=PackedVector2Array()
+				for v in [Vector2(0,-6),Vector2(10,-24),Vector2(5,-9),Vector2(10,-2)]:
+					shape.append(c+v.rotated(a))
+				ui.draw_colored_polygon(shape,col)
+			ui.draw_circle(c,3,col)
+
 func paint() -> void:
-	var gold := Color("ffd07a")
-	var dark := Color("101f2bee")
+	var gold:=Color("ffce79")
+	var dark:=Color("0b131bea")
+	var ivory:=Color("fff4d9")
 	if mode!="play":
-		ui.draw_rect(Rect2(0,0,550,ui.size.y),dark)
+		for i in 90:
+			ui.draw_rect(Rect2(i*9,0,9.1,ui.size.y),Color(.016,.048,.072,.98*(1.0-smoothstep(.26,.92,i/90.0))))
 		if mode=="menu":
-			ui.draw_rect(Rect2(76,24,310,60),Color("304556"))
-			label(Vector2(96,61),"<    "+NAMES[language]+"    >",21)
-		label(Vector2(78,121),tr("VALLEY"),18,gold)
-		label(Vector2(72,202),tr({"menu":"SHINOVARO","lost":"FALLEN","paused":"PAUSED","won":"VICTORY","error":"ERROR_SAVE"}[mode]),61)
-		label(Vector2(77,248),"%s     /     %d %s"%[tr("SUBTITLE"),save.coins,tr("COINS")],21,gold)
-		for i in (save.unlocked if mode=="menu" else 2):
-			var r := menu_rect(i)
-			ui.draw_rect(r,gold if i==0 else Color("304556"))
-			var title: String = "0%d    %s"%[i+1,tr(TITLES[i+1])] if mode=="menu" else tr("VALLEY" if i else {"paused":"RESUME","lost":"RETRY","won":"NEXT","error":"RETRY"}[mode])
-			label(r.position+Vector2(23,41),title,23,dark if i==0 else Color.WHITE)
-		label(Vector2(78,630),tr("HINT"),17,gold)
-		return
-	ui.draw_rect(Rect2(22,19,325,104),dark)
-	for i in 3:
-		var y := 36+i*29
-		var value: float = [hero.hp,stamina,focus][i]
-		label(Vector2(34,y+12),tr(["HP","STA","FOCUS"][i]),14)
-		ui.draw_rect(Rect2(99,y,230,12),Color("364851"))
-		ui.draw_rect(Rect2(99,y,2.3*value,12),[Color("f35443"),gold,Color("4be2cc")][i])
-	ui.draw_rect(Rect2(364,19,640,51),dark)
-	label(Vector2(380,52),tr(GOALS[level]),20)
-	ui.draw_circle(Vector2(ui.size.x-53,53),33,dark)
-	label(Vector2(ui.size.x-62,61),"II")
-	for e in foes:
-		var p := cam.unproject_position(e.position+Vector3.UP*2.55)
-		ui.draw_rect(Rect2(p.x-40,p.y,80,7),dark)
-		ui.draw_rect(Rect2(p.x-40,p.y,80.*e.hp/[100,40,55,32,36,170][e.kind],7),Color("ff6044"))
-		if e.wind>0:
-			label(p+Vector2(-8,-9),"!",38,gold)
-	for i in 8:
-		var c := centre(i)
-		ui.draw_circle(c,51,Color("b83c29da") if down(i) else Color("102030ad"))
-		ui.draw_arc(c,51,0,TAU,40,gold if i==3 else Color("d9eee6"),2,true)
-		if i<2:
-			var sign_x := 1 if i==1 else -1
-			ui.draw_polyline(PackedVector2Array([c+Vector2(-9*sign_x,-20),c+Vector2(12*sign_x,0),c+Vector2(-9*sign_x,20)]),Color.WHITE,6,true)
+			label(Vector2(78,62),"‹   "+NAMES[language]+"   ›",18,ivory)
+		ui.draw_line(Vector2(78,117),Vector2(127,117),gold,2)
+		label(Vector2(144,123),tr("VALLEY"),17,gold)
+		if mode=="menu":
+			var title_font:=ThemeDB.fallback_font
+			ui.draw_string(title_font,Vector2(72,213),"SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,75,ivory)
 		else:
-			ui.draw_string(font,c+Vector2(-48,7),tr(LABELS[i]),HORIZONTAL_ALIGNMENT_CENTER,96,17)
+			label(Vector2(72,213),tr({"lost":"FALLEN","paused":"PAUSED","won":"VICTORY","error":"ERROR_SAVE"}[mode]),56,ivory)
+		label(Vector2(79,255),tr("SUBTITLE"),23,gold)
+		ui.draw_arc(Vector2(387,247),9,0,TAU,22,gold,3,true)
+		label(Vector2(406,254),str(save.coins),20,ivory)
+		for i in (save.unlocked if mode=="menu" else 2):
+			var r:=menu_rect(i)
+			var active: bool=i==0
+			slash_panel(r,Color("bd321d") if active else Color("102432ea"))
+			slash_panel(Rect2(r.position,Vector2(18,64)),gold)
+			var title:String=tr(TITLES[i+1]) if mode=="menu" else tr("VALLEY" if i else {"paused":"RESUME","lost":"RETRY","won":"NEXT","error":"RETRY"}[mode])
+			if mode=="menu":
+				label(r.position+Vector2(29,41),"0%d"%(i+1),19,gold)
+			label(r.position+Vector2(73,41),title,20,ivory)
+			glyph(r.position+Vector2(380,32),[-4,-7,3,0,-4,7],gold,2)
+		label(Vector2(78,632),tr("HINT"),16,ivory)
+		return
+	var origin:=Vector2(62,58)
+	ui.draw_circle(origin,39,dark)
+	ui.draw_arc(origin,37,0,TAU,56,gold,2,true)
+	button_icon(7,origin,gold)
+	for i in 3:
+		var y:=32+i*20
+		var value:float=[hero.hp,stamina,focus][i]
+		var span:float=[237,196,154][i]
+		slash_panel(Rect2(92,y,span+6,17),dark,6)
+		if value>0:
+			slash_panel(Rect2(95,y+3,span*value*.01,11),[Color("fa4936"),gold,Color("39e4dc")][i],minf(5,span*value*.005))
+	if clock<3.7:
+		var text:=tr(GOALS[level])
+		slash_panel(Rect2(358,22,651,46),dark)
+		label(Vector2(380,52),text,18,ivory)
+	ui.draw_circle(Vector2(ui.size.x-53,53),30,dark)
+	for offset in [-5,5]:
+		ui.draw_line(Vector2(ui.size.x-53+offset,44),Vector2(ui.size.x-53+offset,62),ivory,4)
+	for e in foes:
+		var p:=cam.unproject_position(e.position+Vector3.UP*(2.51 if e.kind==5 else 2.04))
+		slash_panel(Rect2(p.x-42,p.y,84,9),dark,3)
+		slash_panel(Rect2(p.x-40,p.y+2,80.*e.hp/[100,40,55,32,36,170][e.kind],5),Color("ff6342"),2)
+		if e.wind>0 or e.guard:
+			ui.draw_circle(p+Vector2.UP*23,16,Color("a62a1a") if e.wind>0 else dark)
+			label(p+Vector2(-4,-16),"!" if e.wind>0 else "◆",19,ivory)
+	for i in 8:
+		var c:=centre(i)
+		var prime:=i==3 or (i==7 and focus>=100)
+		var r:=51 if prime else 43
+		var col:=gold if prime else ivory
+		ui.draw_circle(c,r,Color("b6341cee") if down(i) or prime else Color("071721b8"))
+		ui.draw_arc(c,r-3,.08,TAU-.08,48,col,2 if prime else 1,true)
+		button_icon(i,c,col)
+		if i>=2 and clock<4.5:
+			ui.draw_string(font,c+Vector2(-50,68),tr(LABELS[i]),HORIZONTAL_ALIGNMENT_CENTER,100,14,ivory)
 		if i==4 and charge>0:
 			ui.draw_arc(c,46,0,TAU*minf(1,charge/.48),36,gold,5,true)
 	if counter>0:
 		label(cam.unproject_position(hero.position+Vector3.UP*2.1),tr("COUNTER"),18,gold)
 	if hero.flash>.31:
-		var point := cam.unproject_position(hero.position+Vector3.UP*1.12)
-		var a := -1.1 if hero.face>0 else PI-1.1
-		ui.draw_arc(point,ui.size.y*.205,a,a+1.48,24,Color(1,.94,.71,(hero.flash-.31)*4),4,true)
+		var point:=cam.unproject_position(hero.position+Vector3.UP*1.12)
+		var a:=-1.1 if hero.face>0 else PI-1.1
+		for j in 3:
+			ui.draw_arc(point,ui.size.y*(.26+j*.012),a+j*.23,a+1.55,24,Color(1,.94,.71,(hero.flash-.31)*(4-j)),4-j,true)
+	if impact_left>0:
+		var at:=cam.unproject_position(impact)
+		for i in 11:
+			var v:=Vector2.RIGHT.rotated(i*2.4)
+			var p:=at+v*(1-impact_left/.19)*(45+6*i)
+			ui.draw_line(p,p+v*(12+i),Color(1,.82,.41,impact_left/.19),3,true)

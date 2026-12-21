@@ -1,3 +1,46 @@
+# 0.2.0 · Dusk gameplay revision
+
+The 21 checks below ran locally in Godot 4.8 headless at a fixed 60 Hz. All three stages were completed by the input driver, which now alternates heavy and light strikes. Separate regression cases check for guard retaliation against repeated uncharged heavy attacks. These checks do not measure enjoyment, real-world latency or mobile frame rate.
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS translation en_GB
+PASS translation ar
+PASS translation pt_BR
+PASS translation ru
+PASS translation tr
+PASS translation zh_CN
+PASS multi-touch walk jump cut
+PASS pause releases touch
+PASS charged hit
+PASS ordinary guard
+PASS parry
+PASS perfect dodge
+PASS punish heavy repetition stage 1
+PASS punish heavy repetition stage 3
+PASS focus burst
+PASS stage 1 won (22.06835, -0.039175, 0.0) hp=100
+PASS stage 2 won (25.07012, -0.039188, 0.0) hp=100
+PASS stage 3 won (4.493337, -0.040262, 0.0) hp=58
+PASS once-only rewards
+PASS backup recovery
+PASS v1 import and negative clamp
+
+Signer #1 certificate SHA-256 digest: 0062f4c48d531e473f42cb6bb0cd6d091b1d2b6a87eb73f15e8ac7c4b9f31314
+package: name='com.mhmmad.shinovaro' versionCode='2' versionName='0.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+62e42fd60f45ccc8dcbc0ffabb2b68ef5b380cfb7f1cb471e5c89401a8019fb6  ../shared/downloads/Shinovaro-0.2.0.apk
+62130716 bytes
+```
+
+The Android debug APK passed signature verification, APK alignment, ARM ABI presence and arm64 segment alignment checks. The local debug certificate matches the previous local build. Installation and upgrade on a real phone remain untested. Store screenshots are scripted positions in the Linux Godot renderer. Art uses procedural joint transforms, pending a full skinning and animation pass. Static structures are batched, while character and wheel draw calls still need profiling on mobile.
+
+## Historical evidence for 0.1.0
+
+All results and issues below refer to the previous build.
+
 # Internal review · 2026-12-21 UTC
 
 ## Results

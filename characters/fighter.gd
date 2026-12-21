@@ -29,7 +29,7 @@ func setup(role: int, x: float, y: float) -> void:
 	box.position.y = .9
 	add_child(box)
 	add_child(art)
-	art.build(Color(["ec4936","967869","427daa","b37c30","784d97","ac2830"][role]),reach)
+	art.build(Color(["ec4936","967869","427daa","b37c30","784d97","ac2830"][role]),reach,role)
 	if role == 5:
 		art.scale *= 1.24
 	if role == 2:
@@ -48,7 +48,8 @@ func tick(dt: float) -> void:
 	move_and_slide()
 	position.z = 0
 	art.rotation.y = PI if face<0 else 0.0
-	art.pose(dt,minf(1,absf(velocity.x)/4),1.0 if wind>0 else flash*3,guard)
+	art.lift = move_toward(art.lift,0.0 if is_on_floor() else 1.0,dt*8)
+	art.pose(dt,minf(1,absf(velocity.x)/4),1.0 if wind>0 else clampf(flash*2,0,1),guard)
 	art.position.x = sin(stun*60)*.07
 	art.rotation.z += .25*minf(1,stun*10)
 

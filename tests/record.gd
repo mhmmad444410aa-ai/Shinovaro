@@ -40,7 +40,7 @@ func run() -> void:
 				if dx*game.hero.face<0 or absf(dx)>1.62:
 					game.held[1 if dx>0 else 0]=true
 				if game.hero.recovery<.08:
-					game.press(4)
+					game.press(3 if game.previous==4 else 4)
 			elif level==2 and x>=14 and is_instance_valid(game.cage):
 				game.press(3)
 			else:

@@ -1,5 +1,5 @@
 # Shinovaro
-## Bamboo Valley · internal Android review
+## Bamboo Valley · Dusk revision 0.2.0
 
 ![In-engine combat capture](store_assets/shot1.png)
 
@@ -18,10 +18,10 @@ Open project.godot with Godot 4.8 stable. Choose 01 to begin. The language selec
 | U | Spend 100 Focus for three strikes |
 | Esc | Pause or resume |
 
-On touchscreens use the left arrows and right action buttons. A raised weapon with an exclamation point warns of an attack. Face shield carriers and use a heavy strike. Hit the cage on the elevated island before reaching the gate.
+On touchscreens use the left arrows and right action buttons. A raised weapon with an exclamation point warns of an attack. Break shields with a heavy strike, then change attacks. Shield guards and Ren punish a second uncharged heavy within 1.2 seconds. A charged strike or a parry counter bypasses this response. Hit the cage on the elevated island before reaching the gate.
 
 [Build guide](BUILD_GUIDE.md) · [Actual tests and gaps](TEST_REPORT.md) · [Name research](MARKET_RESEARCH.md) · [Assets](ASSET_LICENSES.md) · [Draft listings](store_assets/listings.md)
 
 This branch is for gameplay review. Store submission, production signing and campaign expansion remain pending.
 
-[31-second gameplay recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)
+[Gameplay recording](store_assets/Shinovaro-review.mp4) · [Promotional illustration](store_assets/feature.png)

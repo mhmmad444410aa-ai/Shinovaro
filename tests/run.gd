@@ -55,6 +55,16 @@ func run() -> void:
 	game.dodge = .12
 	game.defend(game.foes[0])
 	check(game.hero.hp==100 and game.focus==62,"perfect dodge")
+	for stage in [1,3]:
+		game.start(stage)
+		var opponent = game.foes[1 if stage==1 else 0]
+		opponent.position.x = 1.3
+		game.attack(4)
+		for i in 38:
+			await physics_frame
+		var health: int = opponent.hp
+		game.attack(4)
+		check(opponent.hp==health and game.hero.stun>0 and opponent.wind>0,"punish heavy repetition stage %d"%stage)
 	game.start(1)
 	game.foes[0].position.x=1
 	game.focus=100
@@ -79,7 +89,7 @@ func run() -> void:
 				if dx*game.hero.face<0 or absf(dx)>1.62:
 					game.held[1 if dx>0 else 0]=true
 				if game.hero.recovery<.08:
-					game.press(4)
+					game.press(3 if game.previous==4 else 4)
 			elif level==2 and x>=14 and is_instance_valid(game.cage):
 				game.press(3)
 			else:
