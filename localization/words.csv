@@ -1,0 +1,27 @@
+key,en_GB,ar,pt_BR,ru,tr,zh_CN
+VALLEY,BAMBOO VALLEY,وادي الخيزران,Vale de Bambu,Бамбуковая долина,Bambu Vadisi,竹谷
+MILL,The occupied mill,الطاحونة المحتلة,O moinho ocupado,Захваченная мельница,İşgal altındaki değirmen,被占领的磨坊
+BRIDGE,The broken crossing,المعبر المنهار,A passagem destruída,Разрушенная переправа,Yıkık geçit,断桥
+CAPTAIN,Captain of the toll gate,قائد حرس البوابة,Capitão da guarda,Капитан заставы,Kapı muhafızlarının komutanı,关卡守将
+FIRST,Clear the mill and reach the red gate,اهزم حراس الطاحونة ثم ابلغ البوابة الحمراء,Derrote os guardas e chegue ao portão vermelho,Победите стражу и дойдите до красных ворот,Muhafızları yen ve kırmızı kapıya ulaş,击败磨坊守卫并抵达红门
+SECOND,Jump the gaps • cut the cage open • reach the gate,اقفز فوق الفجوات وافتح القفص بالسيف ثم ابلغ البوابة,Pule os vãos • corte a grade • alcance o portão,Перепрыгните провалы • сломайте клетку • идите к воротам,Boşlukları aş • kafesi kır • kapıya ulaş,跃过缺口 • 劈开牢笼 • 抵达大门
+THIRD,Defeat Ren • dodge his lunge,اهزم رين وتفادَ اندفاعه,Derrote Ren • desvie da investida,Победите Рэна • уклоняйтесь от выпадов,Ren’i yen • hamlesinden kaçın,躲开突刺并击败雷恩
+JUMP,Jump,قفز,Pular,Прыжок,Zıpla,跳跃
+CUT,Cut,ضربة,Golpe,Удар,Vur,斩击
+HEAVY,Heavy,ثقيلة,Pesado,Сильный,Ağır,重击
+ROLL,Dodge,تفادٍ,Desviar,Уворот,Kaçın,闪避
+GUARD,Guard,صد,Defesa,Блок,Savun,格挡
+FOCUS,Focus,تركيز,Foco,Фокус,Odak,专注
+HP,HP,صحة,PV,ОЗ,Can,生命
+STA,STA,تحمل,Vigor,Силы,Enerji,体力
+COUNTER,Counter,ردّ,Contra-ataque,Контрудар,Karşılık,反击
+FALLEN,Fallen,هُزمت,Derrota,Поражение,Yenilgi,战败
+PAUSED,Paused,توقف مؤقت,Pausa,Пауза,Duraklatıldı,暂停
+VICTORY,Victory,انتصار,Vitória,Победа,Zafer,胜利
+ERROR_SAVE,Save error,خطأ في الحفظ,Erro ao salvar,Ошибка записи,Kayıt hatası,存档失败
+SUBTITLE,Ninja Warrior,محارب النينجا,Guerreiro ninja,Воин-ниндзя,Ninja Savaşçısı,忍者战士
+COINS,coins,عملات,moedas,монет,altın,金币
+RESUME,Resume,استئناف,Retomar,Вернуться,Devam et,继续游戏
+RETRY,Retry,أعد المحاولة,Tentar de novo,Повторить,Tekrar dene,重试
+NEXT,Continue,متابعة,Continuar,Продолжить,İlerle,继续
+HINT,Hold Heavy to charge • Tap Guard to parry,اضغط مطولًا لضربة ثقيلة وانقر على الصد لحظة الهجوم,Segure Pesado para carregar • Toque em Defesa para aparar,Удерживайте сильный удар • Нажмите блок в момент удара,Ağır tuşunu basılı tut • Savun ile savuştur,长按重击蓄力 • 在攻击瞬间格挡以招架

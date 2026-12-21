@@ -1,0 +1,19 @@
+# Reproducing the review build
+
+Use [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable), build 6b1d9928d, and the 4.8.stable Android templates. The workflow checks the two release SHA-256 values before extraction. On Linux put templates under ~/.local/share/godot/export_templates/4.8.stable.
+
+Follow [Godot Android export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html). Configure the Android SDK, Java and a debug-only key in editor settings. CI uses JDK 17. Local template signing used OpenJDK 21.0.13. Install platform 36 revision 2, platform-tools 37.0.3, command-line tools 13114758, build-tools 36.0.0 and 36.1.0. The matching Gradle template specifies Gradle 8.14.5, AGP 8.13.2, Kotlin 2.1.21, NDK 29.0.14206865 and Java 17. Godot sets minimum API 24.
+
+Run from this directory with ANDROID_HOME set.
+
+    godot --headless --import
+    godot --headless --fixed-fps 60 --script tests/run.gd
+    godot --headless --export-debug Android ../Shinovaro-debug.apk
+    bash tools/verify.sh ../Shinovaro-debug.apk
+    adb install -r ../Shinovaro-debug.apk
+
+A clean import generates translation files. Repeat the import after CSV generation if initial resource warnings appear. The test save is isolated. tests/capture.gd writes /tmp/shot0.png through shot5.png using the real viewport. Use --resolution 1920x1080 with a display. For scripted footage run godot --fixed-fps 30 --write-movie /tmp/play.avi --script tests/record.gd.
+
+The default export uses official prebuilt templates. For Gradle, enable Gradle Build on a separate preset and run --install-android-build-template with the export command. Do not commit generated Android build directories. The debug workflow has no production signing access. A replacement debug certificate may prevent an in-place update. Keep test data isolated. Never replace the approved release key.
+
+Release gates include device QA, approved branding, asset credits, store compliance, consent and privacy review, secure signing configuration and explicit approval. Provision the existing signing keystore, alias and credentials in protected CI secrets. Do not send credentials in chat.

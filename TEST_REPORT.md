@@ -1,0 +1,58 @@
+# Internal review · 2026-12-21 UTC
+
+## Results
+
+Godot 4.8 stable Linux x86_64, headless at fixed 60 Hz. The stage driver uses normal movement and attack inputs and inspects nearby enemies. It runs each encounter from the spawn point without changing health, damage or enemy positions. Separate unit cases set controlled conditions. The simulated multi-touch events are delivered across successive physics frames and held together.
+
+```
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS translation en_GB
+PASS translation ar
+PASS translation pt_BR
+PASS translation ru
+PASS translation tr
+PASS translation zh_CN
+PASS multi-touch walk jump cut
+PASS pause releases touch
+PASS charged hit
+PASS ordinary guard
+PASS parry
+PASS perfect dodge
+PASS focus burst
+PASS stage 1 won (22.01167, 0.000799, 0.0) hp=90
+PASS stage 2 won (25.04347, 0.00082, 0.0) hp=100
+PASS stage 3 won (3.701664, 0.000838, 0.0) hp=58
+PASS once-only rewards
+PASS backup recovery
+PASS v1 import and negative clamp
+```
+
+First runs exposed JSON numeric type mismatches during recovery and lost heavy inputs after a change to buffering. Both were corrected and the suite rerun. The automated player can win with repeated heavy attacks. Combat balance needs human trials and a stronger incentive to vary moves.
+
+## Android template export
+
+Official 4.8 stable prebuilt template. APK v2 and v3 verification passed, zipalign -c -P 16 4 passed. Both ARM ABIs include libc++_shared and libgodot_android. All checked arm64 LOAD segments have 0x4000 alignment. No uses-permission line reported by aapt. No ad, analytics or Google Services plugin added. These static checks do not establish installation, memory page behaviour or runtime performance.
+
+```
+Signer #1 certificate SHA-256 digest: 0062f4c48d531e473f42cb6bb0cd6d091b1d2b6a87eb73f15e8ac7c4b9f31314
+package: name='com.mhmmad.shinovaro' versionCode='1' versionName='0.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+3651ac492bbdb918cb78a35beca2a38cb7bfc84d0d6a719c417f927a5134d2f5  ../shared/downloads/Shinovaro-debug.apk
+60217694 bytes
+```
+
+## Rendering and exclusions
+
+Six 1920×1080 Godot desktop captures in store_assets include menu views in English, Arabic and Chinese plus three scripted gameplay positions. Rendered using Mesa llvmpipe, OpenGL Compatibility. The review movie uses a two-second title card followed by the 874 frames recorded in Godot at 1280×720, 30 fps with effects. Recording took 104 s on the software renderer. This is offline capture, not a device benchmark.
+
+ADB reported no attached device. No preinstalled emulator or /dev/kvm. Installation, in-place upgrade, hardware touch, system interruption handling, audio latency, thermal load, ANR, RAM and sustained 30/60 fps remain unverified. Text checks establish resource presence. Native-speaker QA, RTL layout, glyph availability across devices, safe areas, unusual aspect ratios and long text require review.
+
+## Open review gates
+
+* Early procedural art and joint transforms. No production skeletal rig, AnimationTree, full cinematics, environmental audio or asset optimisation pass.
+* Directional distance and height checks approximate hits. No complete hurtbox authoring, wall moves, stealth finishers, arsenal, skill tree, modes or final AI coordination. Input timings are provisional.
+* Three stages, four enemy profiles and one two-phase captain. Expansion to 15 and 60 awaits review. Missing features are omitted from menus.
+* No live ads, account credentials, release signing, published privacy notice or store release. The proposed Pages URL returned HTTP 404. docs/index.html is an unpublished draft awaiting verified contact and effective date. No production privacy link is displayed.
+* A production build needs a new asset and permission audit, verified SDK notices, content rating and store policy review.
