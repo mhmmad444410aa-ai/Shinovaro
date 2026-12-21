@@ -47,6 +47,7 @@ jobs:
           unzip -q editor.zip
           mv Godot_v4.8-stable_linux.x86_64 godot
           echo "$PWD" >> "$GITHUB_PATH"
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
           unzip -qj templates.tpz 'templates/android*' -d ~/.local/share/godot/export_templates/4.8.stable
       - name: Import and test
         run: |

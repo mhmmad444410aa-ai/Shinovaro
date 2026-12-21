@@ -17,3 +17,15 @@ A clean import generates translation files. Repeat the import after CSV generati
 The default export uses official prebuilt templates. For Gradle, enable Gradle Build on a separate preset and run --install-android-build-template with the export command. Do not commit generated Android build directories. The debug workflow has no production signing access. A replacement debug certificate may prevent an in-place update. Keep test data isolated. Never replace the approved release key.
 
 Release gates include device QA, approved branding, asset credits, store compliance, consent and privacy review, secure signing configuration and explicit approval. Provision the existing signing keystore, alias and credentials in protected CI secrets. Do not send credentials in chat.
+
+## Verified Gradle path
+
+Use full Temurin 17.0.21.1 with javac, Android Build Tools 35.0.0 (also required by dataLib) and both 36 versions above. Ensure the JDK trusts the network's approved CA chain. Do not turn off certificate validation. The Gradle APK and Gradle AAB presets mirror the tested standalone configuration.
+
+    godot --headless --install-android-build-template --export-debug "Gradle APK" ../Shinovaro-gradle-debug.apk
+    godot --headless --export-debug "Gradle AAB" ../Shinovaro-debug.aab
+    bash tools/verify.sh ../Shinovaro-gradle-debug.apk
+    jarsigner -verify ../Shinovaro-debug.aab
+    java -jar bundletool-all-1.18.3.jar validate --bundle=../Shinovaro-debug.aab
+
+Do not upload these debug builds to stores. CI creates a separate disposable debug key on each run. APK upgrades between different keys are unsupported.

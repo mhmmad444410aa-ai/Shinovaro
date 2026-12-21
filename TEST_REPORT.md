@@ -56,3 +56,16 @@ ADB reported no attached device. No preinstalled emulator or /dev/kvm. Installat
 * Three stages, four enemy profiles and one two-phase captain. Expansion to 15 and 60 awaits review. Missing features are omitted from menus.
 * No live ads, account credentials, release signing, published privacy notice or store release. The proposed Pages URL returned HTTP 404. docs/index.html is an unpublished draft awaiting verified contact and effective date. No production privacy link is displayed.
 * A production build needs a new asset and permission audit, verified SDK notices, content rating and store policy review.
+
+## Gradle follow-up
+
+The local Gradle build succeeded with Temurin 17.0.21.1 after supplying a full JDK, Build Tools 35.0.0 for dataLib, proxy settings and the system Java trust store. Godot logged an EditorSettings lookup error for shutdown_adb_on_exit after reporting build completion. Both outputs were independently inspected. Neither was installed.
+
+| Debug file | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Shinovaro-gradle-debug.apk | 153142268 | d6b282581a03a9afe025e58d86cea6824c42cd92acdb83fdcb3eaa8d7ade7aff |
+| Shinovaro-debug.aab | 60144429 | 9b92a8a1264eada7f2009ff3e03346636c45565840276367127cc03c2df461f9 |
+
+Both use the same AndroidDebug certificate as the prebuilt template APK. The Gradle APK passed tools/verify.sh. bundletool 1.18.3 validate passed. Manifest dump confirmed com.mhmmad.shinovaro, 0.1.0 (1), API 24–36 and no uses-permission declarations. jarsigner verified the AAB with expected warnings about the self-signed, untimestamped debug certificate.
+
+The first GitHub runs revealed missing sdkmanager, a retired tools package and a missing template directory. The workflow now provisions each explicitly or skips the retired package. Check the latest Actions run for hosted results.
