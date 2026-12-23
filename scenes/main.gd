@@ -8,6 +8,9 @@ const TITLES := ["","MILL","BRIDGE","CAPTAIN"]
 const GOALS := ["","FIRST","SECOND","THIRD"]
 const LANG := ["en_GB","ar","pt_BR","ru","tr","zh_CN"]
 const NAMES := ["English","العربية","Português","Русский","Türkçe","简体中文"]
+var menu_finger:=-2
+var pressed_row:=-1
+var title_face:=SystemFont.new()
 var language := 0
 var font := SystemFont.new()
 var prefs := ConfigFile.new()
@@ -58,6 +61,8 @@ var clock := 0.0
 
 func _ready() -> void:
 	add_child(sound)
+	title_face.font_names=PackedStringArray(["Noto Serif","DejaVu Serif","serif"])
+	title_face.font_weight=700
 	save.read()
 	font.font_names = PackedStringArray(["Noto Sans","DejaVu Sans","Roboto"])
 	if prefs.load("user://settings.cfg")==OK:
@@ -117,7 +122,7 @@ func start(id: int) -> void:
 			mission=PassMission.new()
 			mission.enter(self)
 		0:
-			hero.art.menu=true
+			world.visible=false
 		1:
 			spawn(1,6)
 			spawn(2,14)
@@ -167,11 +172,14 @@ func spawn(role: int, x: float) -> Fighter:
 	var f := Fighter.new()
 	world.add_child(f)
 	f.setup(role,x,.02)
+	if level in [1,2,3]: f.equip(false)
 	if role:
 		foes.append(f)
 	return f
 
 func clear_keys() -> void:
+	menu_finger=-2
+	pressed_row=-1
 	touches.clear()
 	if mission:
 		mission.stick=Vector2.ZERO
@@ -216,7 +224,45 @@ func steer(p:Vector2)->void:
 func menu_rect(i: int) -> Rect2:
 	return Rect2(76,312+i*79,414,64)
 
+func home_rect(i:int)->Rect2:
+	var offset:=Vector2(maxf(62,ui.size.x*.058),(ui.size.y-720)*.5)
+	if i==0: return Rect2(offset+Vector2(0,245),Vector2(410,80))
+	if i==4: return Rect2(offset+Vector2(0,600),Vector2(245,62))
+	return Rect2(offset+Vector2(0,386+(i-1)*63),Vector2(410,58))
+
+func row_at(p:Vector2)->int:
+	if mode=="menu":
+		if home_rect(4).has_point(p): return 4
+		for i in save.unlocked+1:
+			if home_rect(i).has_point(p): return i
+	else:
+		for i in 2:
+			if menu_rect(i).has_point(p): return i
+	return -1
+
+func menu_pointer(finger:int,p:Vector2,pressed:bool,cancelled:bool)->void:
+	if pressed and menu_finger==-2:
+		pressed_row=row_at(p)
+		if pressed_row>=0: menu_finger=finger
+	elif not pressed and menu_finger==finger:
+		var row:=pressed_row
+		menu_finger=-2
+		pressed_row=-1
+		if cancelled or row<0 or row!=row_at(p): return
+		if row==4:
+			sound.play(3)
+			language=(language+1)%LANG.size()
+			TranslationServer.set_locale(LANG[language])
+			prefs.set_value("ui","locale",LANG[language])
+			prefs.save("user://settings.cfg")
+		else:
+			choose(row)
+
 func _input(e: InputEvent) -> void:
+	if mode!="play" and (e is InputEventScreenDrag or e is InputEventMouseMotion):
+		var id:int=e.index if e is InputEventScreenDrag else -1
+		if id==menu_finger and pressed_row!=row_at(e.position): pressed_row=-1
+		return
 	if e is InputEventScreenDrag and mode=="play":
 		if e.index==stick_id:
 			steer(e.position)
@@ -245,27 +291,13 @@ func _input(e: InputEvent) -> void:
 		if finger==stick_id:
 			stick_id=-2
 			stick_axis=0
-		if not e.pressed:
-			return
-		var p: Vector2 = e.position
-		if mode=="menu" and Rect2(60,608,424,73).has_point(p):
-			language = (language+1)%LANG.size()
-			TranslationServer.set_locale(LANG[language])
-			prefs.set_value("ui","locale",LANG[language])
-			prefs.save("user://settings.cfg")
-			return
-		if mode=="menu":
-			if Rect2(46,283,430,97).has_point(p):
-				choose(0)
-			for i in save.unlocked:
-				if Rect2(65,425+i*59,434,56).has_point(p):
-					choose(i+1)
-			return
+		var p:Vector2=e.position
 		if mode!="play":
-			for i in 2:
-				if menu_rect(i).has_point(p):
-					choose(i)
-		elif p.x>ui.size.x-92 and p.y<90:
+			if e is InputEventMouseButton and e.button_index!=MOUSE_BUTTON_LEFT: return
+			menu_pointer(finger,p,e.pressed,e.canceled)
+			return
+		if not e.pressed: return
+		if p.x>ui.size.x-92 and p.y<90:
 			mode="paused"
 			clear_keys()
 		else:
@@ -392,12 +424,11 @@ func defend(enemy: Fighter) -> void:
 		freeze = .062
 
 func _physics_process(dt: float) -> void:
-	world.advance(dt if mode in ["play","menu"] else 0,cam.position.x)
+	if mode!="menu": world.advance(dt if mode=="play" else 0,cam.position.x)
 	ui.queue_redraw()
 	if mode=="menu":
 		clock += dt
-		hero.art.pose(dt,0,0,false)
-		cam.position.x = -.84+.06*sin(clock)
+
 		return
 	if mode!="play":
 		return
@@ -579,30 +610,7 @@ func paint() -> void:
 	var dark:=Color("0b131bea")
 	var ivory:=Color("fff4d9")
 	if mode=="menu":
-		ui.draw_rect(Rect2(Vector2.ZERO,ui.size),Color("08101b"))
-		var rect:=Rect2(Vector2.ZERO,Vector2(ui.size.x,ui.size.x*9/16))
-		if rect.size.y>ui.size.y:
-			rect=Rect2(Vector2.ZERO,Vector2(ui.size.y*16/9,ui.size.y))
-		ui.draw_texture_rect(TITLE_ART,rect,false)
-		if rect.size.x<ui.size.x:
-			ui.draw_rect(Rect2(rect.size.x,0,ui.size.x-rect.size.x,ui.size.y),Color("0c1721"))
-		slash_panel(Rect2(52,292,411,79),Color("b42c18e8"),28)
-		for j in 34:
-			var x:=62+sin(j*5.77)*24
-			var y:=295+2.13*j
-			ui.draw_line(Vector2(x,y),Vector2(441+sin(j*2.56)*37,y-4),Color(.73,.19,.08,.44),2)
-		ui.draw_colored_polygon(PackedVector2Array([Vector2(120,312),Vector2(149,330),Vector2(120,348)]),ivory)
-		label(Vector2(175,347),tr("PLAY"),43,ivory)
-		label(Vector2(76,409),tr("OLD"),18,gold)
-		for i in save.unlocked:
-			var y:=430+i*59
-			ui.draw_line(Vector2(76,y),Vector2(462,y),Color("cfa36872"),1)
-			label(Vector2(78,y+36),"0%d"%(i+1),16,gold)
-			label(Vector2(127,y+36),tr(TITLES[i+1]),20,ivory)
-		label(Vector2(74,652),"‹   "+NAMES[language]+"   ›",20,gold)
-		slash_panel(Rect2(ui.size.x-155,24,126,44),dark)
-		ui.draw_arc(Vector2(ui.size.x-123,46),9,0,TAU,20,gold,3)
-		label(Vector2(ui.size.x-103,54),str(save.coins),20,ivory)
+		draw_home(gold,ivory,dark)
 		return
 	if mode!="play":
 		for i in 90:
@@ -614,6 +622,7 @@ func paint() -> void:
 		label(Vector2(406,254),str(save.coins),20,ivory)
 		for i in 2:
 			var r:=menu_rect(i)
+			if pressed_row==i: r=r.grow(-4)
 			var active: bool=i==0
 			slash_panel(r,Color("bd321d") if active else Color("102432ea"))
 			slash_panel(Rect2(r.position,Vector2(18,64)),gold)
@@ -658,6 +667,7 @@ func paint() -> void:
 		if mission and ((e==mission.sentry and not mission.detected) or cam.is_position_behind(e.position) or e.position.distance_to(hero.position)>8 or e==mission.courier):
 			continue
 		var p:=cam.unproject_position(e.position+Vector3.UP*(2.51 if e.kind==5 else 2.04))
+		p.y=maxf(117,p.y)
 		slash_panel(Rect2(p.x-42,p.y,84,9),dark,3)
 		slash_panel(Rect2(p.x-40,p.y+2,80.*e.hp/[100,40,55,32,36,170][e.kind],5),Color("ff6342"),2)
 		if e.wind>0 or e.guard:
@@ -706,3 +716,57 @@ func paint() -> void:
 			var v:=Vector2.RIGHT.rotated(i*2.4)
 			var p:=at+v*(1-impact_left/.19)*(45+6*i)
 			ui.draw_line(p,p+v*(12+i),Color(1,.82,.41,impact_left/.19),3,true)
+
+
+func home_text(at:Vector2,width:float,value:String,px:int,col:Color)->void:
+	while px>12 and font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
+		px-=1
+	ui.draw_string(font,at,value,HORIZONTAL_ALIGNMENT_CENTER,width,px,col)
+
+func draw_home(gold:Color,ivory:Color,dark:Color)->void:
+	var size:=ui.size
+	var image_size:=TITLE_ART.get_size()
+	var zoom:=maxf(size.x/image_size.x,size.y/image_size.y)*(1.+.025*exp(-clock*2))
+	var span:=image_size*zoom
+	var pos:=(size-span)*Vector2(.68,.19)
+	ui.draw_texture_rect(TITLE_ART,Rect2(pos,span),false)
+	for i in 48:
+		var x:=i*14.
+		ui.draw_rect(Rect2(x,0,14.2,size.y),Color(.012,.04,.076,.56*(1.-smoothstep(320,670,x))))
+	for i in 20:
+		var t:=fmod(clock*.054+i*.317,1.)
+		var point:=Vector2(size.x*(.43+.54*fmod(.537*i,1.))+24*sin(5*t+i),size.y*(1.-t))
+		ui.draw_line(point,point+Vector2(3,2),Color(1,.51,.19,sin(t*PI)*.73),1+i%2,true)
+	var origin:=home_rect(0).position-Vector2(0,245)
+	var title_size:=72
+	while title_face.get_string_size("SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x>458: title_size-=1
+	ui.draw_string(title_face,origin+Vector2(-2,151),"SHINOVARO",HORIZONTAL_ALIGNMENT_LEFT,-1,title_size,ivory)
+	home_text(origin+Vector2(0,193),410,"N I N J A    W A R R I O R",18,gold)
+	for x in [0,325]:
+		ui.draw_line(origin+Vector2(x,186),origin+Vector2(x+85,186),gold,1.5)
+	var play:=home_rect(0)
+	var down_now:=pressed_row==0
+	if down_now: play=play.grow(-5)
+	slash_panel(play.grow(2),gold,19)
+	slash_panel(play,Color("8c241a" if down_now else "bd311c"),18)
+	var mid:=play.get_center()
+	glyph(mid+Vector2(-146,0),[-6,-10,5,0,-6,10],ivory,3)
+	glyph(mid+Vector2(146,0),[6,-10,-5,0,6,10],ivory,3)
+	home_text(mid+Vector2(-115,12),230,tr("PLAY"),34,ivory)
+	home_text(origin+Vector2(0,369),410,tr("OLD"),20,gold)
+	for i in save.unlocked:
+		var r:=home_rect(i+1)
+		if pressed_row==i+1: r=r.grow(-3)
+		slash_panel(r,Color("754027") if pressed_row==i+1 else Color("102839ed"),12)
+		label(r.position+Vector2(29,35),"0%d"%(i+1),17,gold)
+		home_text(r.position+Vector2(62,36),290,tr(TITLES[i+1]),20,ivory)
+		glyph(r.end-Vector2(34,29),[-4,-7,3,0,-4,7],gold,2)
+	var lang:=home_rect(4)
+	slash_panel(lang,Color("754027") if pressed_row==4 else dark,12)
+	home_text(lang.position+Vector2(0,38),lang.size.x,NAMES[language],21,gold)
+	for d in [-1,1]:
+		glyph(lang.get_center()+Vector2(92*d,0),[-4*d,-7,3*d,0,-4*d,7],gold,2)
+	slash_panel(Rect2(size.x-179,32,136,50),dark)
+	ui.draw_arc(Vector2(size.x-147,57),9,0,TAU,24,gold,3,true)
+	home_text(Vector2(size.x-130,64),72,str(save.coins),20,ivory)
+	if clock<.5: ui.draw_rect(Rect2(Vector2.ZERO,size),Color(.02,.04,.08,1.-smoothstep(0,.5,clock)))

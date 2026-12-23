@@ -39,8 +39,8 @@ func camera(dt:float)->void:
 	var p:Vector3=g.hero.position
 	var z:=p.z*.78
 	var focus:=p+Vector3.UP*1.1
-	var eye:=Vector3(p.x-4.45,p.y+2.36,z+1.03)
-	var aim:=Vector3(p.x+2.9,p.y+1.13,z+.12)
+	var eye:=Vector3(p.x-3.56,p.y+1.97,z+1.04)
+	var aim:=Vector3(p.x+2.9,p.y+.92,z+.12)
 	var target:=nearest(4.2)
 	duel=target!=null and g.hero.position.y<1.3 and ascent==0
 	if duel:
@@ -50,7 +50,7 @@ func camera(dt:float)->void:
 		var side:=Vector3(-v.z,0,v.x).normalized()
 		if side.z<0:
 			side=-side
-		eye=centre+Vector3(-3.42,1.22,0)+side*2.05
+		eye=centre+Vector3(-3.13,.94,0)+side*2.13
 		aim=centre
 	elif ascent>0:
 		eye=Vector3(10.65,p.y+1.45,-1.16)

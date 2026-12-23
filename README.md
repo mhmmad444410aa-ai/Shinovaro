@@ -1,6 +1,8 @@
 # Shinovaro · 0.4.0
 
-![Third-person approach in Godot](store_assets/pass/view1.png)
+![Mill duel](store_assets/moon/duel.png)
+
+[Arabic menu](store_assets/moon/menu.png) · [Hero](store_assets/moon/hero.png) · [Ren](store_assets/moon/ren.png). The character portraits use close inspection cameras in the running game. The duel shows the gameplay camera. Tap and release a menu button to select it, or drag out to cancel.
 
 ## The mill at night
 

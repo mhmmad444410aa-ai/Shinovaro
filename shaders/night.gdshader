@@ -14,7 +14,7 @@ void fragment(){
 	float puddle=smoothstep(.32,.74,grain(uv*1.33));
 	vec3 col=COLOR.rgb;
 	ALBEDO=col*(.53+g*.65);
-	ROUGHNESS=mix(.52,.16,puddle);
-	SPECULAR=.64;
+	ROUGHNESS=mix(.56,.3,puddle);
+	SPECULAR=.45;
 	if(col.r>.85 && col.g>.30 && col.b<.42){EMISSION=vec3(1.,.33,.048)*.87;}
 }

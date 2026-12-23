@@ -58,6 +58,9 @@ func tick(dt: float) -> void:
 	art.rotation.z = .25*minf(1,stun*10)
 	if spatial:
 		art.rotation.y=lerp_angle(art.rotation.y,atan2(heading.x,heading.z),minf(1,dt*17))
+	elif suit:
+		art.rotation.y=face*1.36
+	if suit:
 		suit.update_pose(dt)
 
 func damage(amount: int, direction: int, duration: float) -> void:
@@ -106,8 +109,8 @@ var suit:Node3D
 var spatial:=false
 var heading:=Vector3.RIGHT
 
-func equip()->void:
-	spatial=true
+func equip(in_space:=true)->void:
+	spatial=in_space
 	suit=preload("mantle.gd").new()
 	art.add_child(suit)
 	suit.build(art,kind)

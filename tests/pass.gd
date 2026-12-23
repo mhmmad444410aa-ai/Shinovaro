@@ -14,7 +14,24 @@ func run()->void:
 	g.save.path="user://pass-test.json"
 	var movie:=OS.get_cmdline_user_args().has("movie")
 	if not movie:
-		g.choose(0)
+		var tap:=InputEventScreenTouch.new()
+		tap.index=1
+		tap.position=g.home_rect(0).get_center()
+		tap.pressed=true
+		g._input(tap)
+		check(g.mode=="menu" and g.pressed_row==0,"press gives feedback before play")
+		var swipe:=InputEventScreenDrag.new()
+		swipe.index=1
+		swipe.position=Vector2.ZERO
+		g._input(swipe)
+		tap.pressed=false
+		g._input(tap)
+		check(g.mode=="menu" and g.pressed_row==-1,"drag out cancels play")
+		tap.pressed=true
+		g._input(tap)
+		tap.pressed=false
+		g._input(tap)
+		check(g.mode=="play" and g.mission!=null,"release starts the mill")
 		await physics_frame
 		var touch:=InputEventScreenTouch.new()
 		touch.index=2

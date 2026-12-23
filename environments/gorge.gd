@@ -32,8 +32,8 @@ func beacon(p:Vector3)->void:
 	var glow:=OmniLight3D.new()
 	glow.position=p+Vector3.UP*.07
 	glow.light_color=Color("ff893d")
-	glow.light_energy=4.6
-	glow.omni_range=4.7
+	glow.light_energy=3.4
+	glow.omni_range=5.1
 	glow.distance_fade_enabled=true
 	glow.distance_fade_begin=9
 	glow.distance_fade_length=6
@@ -77,7 +77,7 @@ func build(_level:int)->void:
 	e.background_canvas_max_layer=-1
 	e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color=Color("98b5d6")
-	e.ambient_light_energy=.73
+	e.ambient_light_energy=.65
 	e.fog_enabled=true
 	e.fog_light_color=Color("395375")
 	e.fog_density=.022
@@ -87,10 +87,15 @@ func build(_level:int)->void:
 	var moon:=DirectionalLight3D.new()
 	moon.rotation_degrees=Vector3(-42,-61,0)
 	moon.light_color=Color("a3cfff")
-	moon.light_energy=1.32
+	moon.light_energy=1.18
 	moon.shadow_enabled=true
 	moon.directional_shadow_max_distance=29
 	add_child(moon)
+	var bounce:=DirectionalLight3D.new()
+	bounce.light_color=Color("ffb678")
+	bounce.light_energy=.55
+	bounce.rotation_degrees=Vector3(-22,114,0)
+	add_child(bounce)
 	floor_span(-6,15,0,9)
 	floor_span(15,28,3.35,8.8)
 	floor_span(28,52,0,7)
@@ -141,10 +146,11 @@ func build(_level:int)->void:
 	var drops:=MultiMesh.new()
 	drops.transform_format=MultiMesh.TRANSFORM_3D
 	var strip:=BoxMesh.new()
-	strip.size=Vector3(.006,.156,.006)
+	strip.size=Vector3(.002,.092,.002)
 	var m:=StandardMaterial3D.new()
 	m.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color=Color("50677d")
+	m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color=Color("8cabc257")
 	strip.material=m
 	drops.mesh=strip
 	drops.instance_count=720
