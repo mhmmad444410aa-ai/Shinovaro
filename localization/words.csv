@@ -38,3 +38,7 @@ SEEN,Spotted! Fight or run to the ladder,رآك الحارس! قاتل أو اه
 HUNT,Catch the courier before he warns Ren,الحق بالرسول قبل أن يحذّر رين,Intercepte o mensageiro,Догоните гонца,Haberciyi yakala,在信使报警前追上他
 WEAK,Courier caught • Ren is unprepared,أمسكت بالرسول • باغت رين,Mensageiro capturado • ataque Ren,Гонец пойман • атакуйте Рэна,Haberci yakalandı • Ren’e saldır,已截住信使 • 突袭雷恩
 ALARM,Ren was warned • dodge his long lunge,وصل التحذير إلى رين • تفادَ اندفاعه الطويل,Ren foi avisado • desvie,Рэн предупреждён • уклоняйтесь,Ren uyarıldı • hamleden kaçın,雷恩已警觉 • 躲开长突刺
+SENTRY_CLEAR,Sentry bypassed,تجاوزت الحارس دون أن يراك,Passou sem ser visto,Стражник вас не заметил,Nöbetçiye görünmedin,避开了哨兵
+SENTRY_ALERT,Sentry spotted you,اكتشفك الحارس,O guarda viu você,Стражник вас заметил,Nöbetçi seni gördü,哨兵发现了你
+COURIER_STOP,Courier intercepted,أمسكت بالرسول,Mensageiro interceptado,Гонец перехвачен,Haberciyi yakaladın,拦截了信使
+COURIER_FLED,Courier escaped,هرب الرسول,O mensageiro escapou,Гонец сбежал,Haberci kaçtı,信使逃脱了

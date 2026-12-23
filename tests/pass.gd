@@ -77,6 +77,8 @@ func run()->void:
 		check(m.detected!=stealth,"sentry detection")
 		check(did_climb and m.climbed,"scaled the mill")
 		check(m.caught if stealth else m.escaped,"courier outcome")
+		var expected = ["SENTRY_CLEAR","COURIER_STOP"] if stealth else ["SENTRY_ALERT","COURIER_FLED"]
+		check(m.result_keys()==expected,"mill victory recap")
 		check(g.mode=="won","bridge duel %d %s %s"%[frame,g.mode,g.hero.position])
 		if movie:
 			for j in 105:

@@ -620,6 +620,10 @@ func paint() -> void:
 			var title:String=tr("VALLEY" if i else {"paused":"RESUME","lost":"RETRY","won":"NEXT","error":"RETRY"}[mode])
 			label(r.position+Vector2(73,41),title,20,ivory)
 			glyph(r.position+Vector2(380,32),[-4,-7,3,0,-4,7],gold,2)
+		if mode=="won" and mission:
+			var results: Array[String] = mission.result_keys()
+			label(Vector2(79,505),tr(results[0]),20,ivory if mission.detected else gold)
+			label(Vector2(79,541),tr(results[1]),20,gold if mission.caught else ivory)
 		label(Vector2(78,632),tr((["","CLUE","REN","HOME","VICTORY"][level]) if mode=="won" else "HINT"),16,ivory)
 		return
 	var origin:=Vector2(62,58)

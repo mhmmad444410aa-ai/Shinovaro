@@ -194,6 +194,10 @@ func enemy_turn(e:Fighter,dt:float,slot:bool)->bool:
 	e.velocity.z=e.heading.z*speed
 	return false
 
+func result_keys() -> Array[String]:
+	return ["SENTRY_ALERT" if detected else "SENTRY_CLEAR",
+		"COURIER_STOP" if caught else "COURIER_FLED"]
+
 func finish_frame(dt:float)->void:
 	camera(dt)
 	var h:Fighter=g.hero
