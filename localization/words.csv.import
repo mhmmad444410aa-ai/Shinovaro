@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c7cgp8hfbifpv"
+
+[deps]
+
+files=["res://localization/words.en_GB.translation", "res://localization/words.ar.translation", "res://localization/words.pt_BR.translation", "res://localization/words.ru.translation", "res://localization/words.tr.translation", "res://localization/words.zh_CN.translation"]
+
+source_file="res://localization/words.csv"
+dest_files=["res://localization/words.en_GB.translation", "res://localization/words.ar.translation", "res://localization/words.pt_BR.translation", "res://localization/words.ru.translation", "res://localization/words.tr.translation", "res://localization/words.zh_CN.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

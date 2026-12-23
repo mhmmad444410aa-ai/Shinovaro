@@ -1,0 +1,75 @@
+name: Android validation
+on:
+  push:
+    branches: [main, 'gameplay/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: 13114758
+          packages: platform-tools
+      - name: Prepare Android SDK
+        run: |
+          set -eo pipefail
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "build-tools;36.1.0" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1" "platform-tools"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname CN=AndroidDebug -keyalg RSA -validity 3650
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.8.tres <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$RUNNER_TEMP/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          SETTINGS
+      - name: Install Godot 4.8 and matching templates
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -eo pipefail
+          url=https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable
+          curl -fLsS --retry 3 "${url}_linux.x86_64.zip" -o editor.zip
+          curl -fLsS --retry 3 "${url}_export_templates.tpz" -o templates.tpz
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  editor.zip' | sha256sum -c
+          echo 'b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78  templates.tpz' | sha256sum -c
+          unzip -q editor.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          echo "$PWD" >> "$GITHUB_PATH"
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -qj templates.tpz 'templates/android*' -d ~/.local/share/godot/export_templates/4.8.stable
+      - name: Import and test
+        run: |
+          set -eo pipefail
+          godot --headless --import
+          godot --headless --fixed-fps 60 --script tests/run.gd |& tee "$RUNNER_TEMP/tests.log"
+          godot --headless --fixed-fps 60 --script tests/pass.gd |& tee -a "$RUNNER_TEMP/tests.log"
+          if grep -E 'SCRIPT ERROR|^ERROR:|^FAIL ' "$RUNNER_TEMP/tests.log"; then exit 1; fi
+          test "$(grep -c 'PASS bridge duel' "$RUNNER_TEMP/tests.log")" = 2
+          grep -F 'PASS backup recovery' "$RUNNER_TEMP/tests.log"
+      - name: Export and inspect
+        run: |
+          set -eo pipefail
+          godot --headless --export-debug Android "$RUNNER_TEMP/Shinovaro-debug.apk"
+          cd "$RUNNER_TEMP"
+          bash "$GITHUB_WORKSPACE/tools/verify.sh" Shinovaro-debug.apk | tee verification.txt
+          sha256sum Shinovaro-debug.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shinovaro-debug
+          path: |
+            ${{ runner.temp }}/Shinovaro-debug.apk
+            ${{ runner.temp }}/SHA256SUMS
+            ${{ runner.temp }}/verification.txt
+            ${{ runner.temp }}/tests.log

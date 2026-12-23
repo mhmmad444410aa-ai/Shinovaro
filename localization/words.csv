@@ -1,0 +1,44 @@
+key,en_GB,ar,pt_BR,ru,tr,zh_CN
+VALLEY,BAMBOO VALLEY,وادي الخيزران,Vale de Bambu,Бамбуковая долина,Bambu Vadisi,竹谷
+MILL,The occupied mill,الطاحونة المحتلة,O moinho ocupado,Захваченная мельница,İşgal altındaki değirmen,被占领的磨坊
+BRIDGE,The broken crossing,المعبر المنهار,A passagem destruída,Разрушенная переправа,Yıkık geçit,断桥
+CAPTAIN,Captain of the toll gate,قائد حرس البوابة,Capitão da guarda,Капитан заставы,Kapı muhafızlarının komutanı,关卡守将
+FIRST,Clear the mill and reach the red gate,اهزم حراس الطاحونة ثم ابلغ البوابة الحمراء,Derrote os guardas e chegue ao portão vermelho,Победите стражу и дойдите до красных ворот,Muhafızları yen ve kırmızı kapıya ulaş,击败磨坊守卫并抵达红门
+SECOND,Jump the gaps • cut the cage open • reach the gate,اقفز فوق الفجوات وافتح القفص بالسيف ثم ابلغ البوابة,Pule os vãos • corte a grade • alcance o portão,Перепрыгните провалы • сломайте клетку • идите к воротам,Boşlukları aş • kafesi kır • kapıya ulaş,跃过缺口 • 劈开牢笼 • 抵达大门
+THIRD,Defeat Ren • dodge his lunge,اهزم رين وتفادَ اندفاعه,Derrote Ren • desvie da investida,Победите Рэна • уклоняйтесь от выпадов,Ren’i yen • hamlesinden kaçın,躲开突刺并击败雷恩
+JUMP,Jump,قفز,Pular,Прыжок,Zıpla,跳跃
+CUT,Cut,ضربة,Golpe,Удар,Vur,斩击
+HEAVY,Heavy,ثقيلة,Pesado,Сильный,Ağır,重击
+ROLL,Dodge,تفادٍ,Desviar,Уворот,Kaçın,闪避
+GUARD,Guard,صد,Defesa,Блок,Savun,格挡
+FOCUS,Focus,تركيز,Foco,Фокус,Odak,专注
+HP,HP,صحة,PV,ОЗ,Can,生命
+STA,STA,تحمل,Vigor,Силы,Enerji,体力
+COUNTER,Counter,ردّ,Contra-ataque,Контрудар,Karşılık,反击
+FALLEN,Fallen,هُزمت,Derrota,Поражение,Yenilgi,战败
+PAUSED,Paused,توقف مؤقت,Pausa,Пауза,Duraklatıldı,暂停
+VICTORY,Victory,انتصار,Vitória,Победа,Zafer,胜利
+ERROR_SAVE,Save error,خطأ في الحفظ,Erro ao salvar,Ошибка записи,Kayıt hatası,存档失败
+SUBTITLE,Ninja Warrior,محارب النينجا,Guerreiro ninja,Воин-ниндзя,Ninja Savaşçısı,忍者战士
+COINS,coins,عملات,moedas,монет,altın,金币
+RESUME,Resume,استئناف,Retomar,Вернуться,Devam et,继续游戏
+RETRY,Retry,أعد المحاولة,Tentar de novo,Повторить,Tekrar dene,重试
+NEXT,Continue,متابعة,Continuar,Продолжить,İlerle,继续
+HINT,Hold Heavy to charge • Tap Guard to parry,اضغط مطولًا لضربة ثقيلة وانقر على الصد لحظة الهجوم,Segure Pesado para carregar • Toque em Defesa para aparar,Удерживайте сильный удар • Нажмите блок в момент удара,Ağır tuşunu basılı tut • Savun ile savuştur,长按重击蓄力 • 在攻击瞬间格挡以招架
+ROPE,Cut the gold bindings to lower the bridge,اقطع الحبال الذهبية لإنزال الجسر,Corte as cordas douradas para baixar a ponte,Перерубите золотые верёвки моста,Altın halatları kes ve köprüyü indir,斩断金色绳索放下吊桥
+RETURN,Ren took the miller. His daughter is still inside.,أخذ رين الطحّان. ابنته ما زالت في الداخل.,Ren levou o moleiro. A filha dele ainda está lá.,Рэн увёл мельника. Его дочь всё ещё внутри.,Ren değirmenciyi götürdü. Kızı hâlâ içeride.,雷恩抓走了磨坊主。他女儿还在里面。
+CLUE,He left a trail of red knots. Follow them across the ravine.,ترك أبي عُقدًا حمراء. اتبعها عبر الوادي.,Papai deixou nós vermelhos. Siga-os pela ravina.,Отец оставил красные узлы. Иди по ним через овраг.,Babam kırmızı düğümler bıraktı. Onları takip et.,父亲留下了红绳结。沿着它们穿过山谷。
+REN,Ren holds the last gate. Free the miller.,رين يحرس البوابة الأخيرة. حرّر الطحّان.,Ren guarda o último portão. Liberte o moleiro.,Рэн охраняет ворота. Освободите мельника.,Ren son kapıyı tutuyor. Değirmenciyi kurtar.,雷恩守着最后一道门。救出磨坊主。
+HOME,The mill turns again. The valley has bread.,دارت الطاحونة من جديد وعاد الخبز إلى الوادي.,O moinho voltou a girar. O vale tem pão.,Мельница снова работает. В долине есть хлеб.,Değirmen yeniden dönüyor. Vadide ekmek var.,磨坊重新运转。山谷里又有了面包。
+PLAY,PLAY,العب,JOGAR,ИГРАТЬ,OYNA,开始
+OLD,Side missions,المهمات الجانبية,Missões extras,Задания,Yan görevler,支线任务
+SHADOW,Keep left in the reeds to avoid the sentry,تسلّل بين القصب يسارًا لتجنّب الحارس,Esconda-se à esquerda nos juncos,Укройтесь в камышах слева,Solda sazlıklarda saklan,藏入左侧芦苇避开哨兵
+RUNG,Move forward at the ladder on the left,تقدّم عند السلّم على اليسار للصعود,Avance na escada à esquerda,Идите к лестнице слева,Soldaki merdivene doğru ilerle,沿左侧梯子向上爬
+SEEN,Spotted! Fight or run to the ladder,رآك الحارس! قاتل أو اهرب إلى السلّم,Lute ou corra até a escada,Вас заметили! Бегите к лестнице,Savaş ya da merdivene kaç,已暴露！战斗或逃向梯子
+HUNT,Catch the courier before he warns Ren,الحق بالرسول قبل أن يحذّر رين,Intercepte o mensageiro,Догоните гонца,Haberciyi yakala,在信使报警前追上他
+WEAK,Courier caught • Ren is unprepared,أمسكت بالرسول • باغت رين,Mensageiro capturado • ataque Ren,Гонец пойман • атакуйте Рэна,Haberci yakalandı • Ren’e saldır,已截住信使 • 突袭雷恩
+ALARM,Ren was warned • dodge his long lunge,وصل التحذير إلى رين • تفادَ اندفاعه الطويل,Ren foi avisado • desvie,Рэн предупреждён • уклоняйтесь,Ren uyarıldı • hamleden kaçın,雷恩已警觉 • 躲开长突刺
+SENTRY_CLEAR,Sentry bypassed,تجاوزت الحارس دون أن يراك,Passou sem ser visto,Стражник вас не заметил,Nöbetçiye görünmedin,避开了哨兵
+SENTRY_ALERT,Sentry spotted you,اكتشفك الحارس,O guarda viu você,Стражник вас заметил,Nöbetçi seni gördü,哨兵发现了你
+COURIER_STOP,Courier intercepted,أمسكت بالرسول,Mensageiro interceptado,Гонец перехвачен,Haberciyi yakaladın,拦截了信使
+COURIER_FLED,Courier escaped,هرب الرسول,O mensageiro escapou,Гонец сбежал,Haberci kaçtı,信使逃脱了
